@@ -386,6 +386,10 @@
     "title": "Privacy Policy - OpenKogama",
     "description": "What data OpenKogama keeps, why, for how long and how to delete it."
   },
+  "signing": {
+    "title": "Code signing policy - OpenKogama",
+    "description": "Who signs the OpenKogama launcher, which files are signed and where its privacy policy is."
+  },
   "join": {
     "title": "Join - OpenKogama",
     "description": "Join this game in the OpenKogama launcher.",
@@ -616,6 +620,7 @@
     "community": "Community",
     "legal": "Legal",
     "terms": "Terms of Use",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "signing": "Code signing policy"
   }
 }

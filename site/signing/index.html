@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title data-i18n="signing.title">Code signing policy - OpenKogama</title>
+<meta name="description" data-i18n-attr="content:signing.description" content="Who signs the OpenKogama launcher, which files are signed and where its privacy policy is.">
+<meta property="og:title" data-i18n-attr="content:signing.title" content="Code signing policy - OpenKogama">
+<meta property="og:description" data-i18n-attr="content:signing.description" content="Who signs the OpenKogama launcher, which files are signed and where its privacy policy is.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="../img/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/i18n.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/icon-192.png" alt="">OPENKOGAMA</a>
+  <nav class="sections">
+    <a class="button nav" href="../plugins/" data-i18n="common.nav.plugins">Plugins</a>
+    <a class="button nav" href="../archive/" data-i18n="common.nav.archive">Archive</a>
+    <a class="button nav" href="../play/" data-i18n="common.play">Play</a>
+  </nav>
+</header>
+<main class="legal">
+<article lang="en">
+  <h1>Code signing policy</h1>
+  <p class="updated">Last updated: 19 November 2026</p>
+  <p class="short">Free code signing provided by <a href="https://about.signpath.io" target="_blank" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>.</p>
+
+  <h2>What is signed</h2>
+  <p>Only the files built from the <a href="https://github.com/openkogama" target="_blank" rel="noopener">OpenKogama repositories</a> by the release workflow on GitHub Actions are signed: the launcher, its installer, the player, the server and the mod loader. Files from other projects that ship with the launcher (Qt, the .NET runtime, Velopack, the original game builds) are not.</p>
+
+  <h2>Team</h2>
+  <ul>
+    <li>Committers and reviewers: <a href="https://github.com/imuarte" target="_blank" rel="noopener">imuarte</a></li>
+    <li>Approvers: <a href="https://github.com/imuarte" target="_blank" rel="noopener">imuarte</a></li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <p>The launcher has no telemetry, analytics or crash reporting. It connects to the network only for what you ask it to do: updating itself, downloading game versions and maps, showing the public server list, signing in to your account and joining servers. The <a href="../privacy/">Privacy Policy</a> says what each of these sends, to whom and for how long it is kept.</p>
+</article>
+<article lang="pl" hidden>
+  <h1>Zasady podpisywania kodu</h1>
+  <p class="updated">Ostatnia zmiana: 19 listopada 2026</p>
+  <p class="short">Free code signing provided by <a href="https://about.signpath.io" target="_blank" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>. Darmowe podpisywanie kodu zapewnia SignPath.io, a certyfikat wystawia SignPath Foundation.</p>
+
+  <h2>Co jest podpisywane</h2>
+  <p>Podpisywane są tylko pliki zbudowane z <a href="https://github.com/openkogama" target="_blank" rel="noopener">repozytoriów OpenKogama</a> przez workflow wydania na GitHub Actions: launcher, jego instalator, player, serwer i loader modów. Pliki innych projektów dołączone do launchera (Qt, środowisko .NET, Velopack, oryginalne wersje gry) nie są podpisywane.</p>
+
+  <h2>Zespół</h2>
+  <ul>
+    <li>Autorzy zmian i recenzenci: <a href="https://github.com/imuarte" target="_blank" rel="noopener">imuarte</a></li>
+    <li>Zatwierdzający podpisy: <a href="https://github.com/imuarte" target="_blank" rel="noopener">imuarte</a></li>
+  </ul>
+
+  <h2>Prywatność</h2>
+  <p>Launcher nie ma telemetrii, analityki ani zgłaszania awarii. Łączy się z siecią tylko po to, o co go prosisz: żeby się zaktualizować, pobrać wersje gry i mapy, pokazać publiczną listę serwerów, zalogować cię na konto i wejść na serwer. <a href="../privacy/">Polityka prywatności</a> opisuje, co każda z tych rzeczy wysyła, do kogo i jak długo jest to trzymane.</p>
+</article>
+</main>
+<footer>
+  <p data-i18n="common.notAffiliated">Not affiliated with Multiverse ApS.</p>
+  <p class="legal-links"><a href="../terms/" data-i18n="common.terms">Terms</a> · <a href="../privacy/" data-i18n="common.privacy">Privacy</a></p>
+</footer>
+<script src="../js/footer.js"></script>
+<script src="../js/header.js"></script>
+<script src="../js/legal.js"></script>
+</body>
+</html>

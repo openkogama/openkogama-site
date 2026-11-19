@@ -402,6 +402,10 @@
     "title": "Polityka prywatności - OpenKogama",
     "description": "Jakie dane trzyma OpenKogama, po co, jak długo i jak je usunąć."
   },
+  "signing": {
+    "title": "Zasady podpisywania kodu - OpenKogama",
+    "description": "Kto podpisuje launcher OpenKogama, które pliki są podpisywane i gdzie jest jego polityka prywatności."
+  },
   "join": {
     "title": "Dołącz - OpenKogama",
     "description": "Dołącz do tej gry w launcherze OpenKogama.",
@@ -640,6 +644,7 @@
     "community": "Społeczność",
     "legal": "Prawne",
     "terms": "Regulamin",
-    "privacy": "Polityka prywatności"
+    "privacy": "Polityka prywatności",
+    "signing": "Zasady podpisywania kodu"
   }
 }

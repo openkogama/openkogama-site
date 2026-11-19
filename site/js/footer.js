@@ -83,6 +83,7 @@
     column("Legal", "footer.legal", [
       link("terms/", "Terms of Use", "footer.terms"),
       link("privacy/", "Privacy Policy", "footer.privacy"),
+      link("signing/", "Code signing policy", "footer.signing"),
     ]),
   );
 
