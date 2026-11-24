@@ -90,7 +90,7 @@
     "nextVideo": "Następny film",
     "intro": {
       "heading": "Zagraj znowu w klasyczną KoGaMę",
-      "text": "OpenKogama przywraca KoGaMę, którą pamiętasz. Ponad 600 wersji gry, od pierwszego wydania z 2012 roku aż po 2026 rok, znowu działa. Graj na starych mapach KoGaMy, buduj własne światy i spotykaj znajomych prosto w przeglądarce albo w launcherze na Windowsa."
+      "text": "OpenKogama przywraca KoGaMę, którą pamiętasz. Ponad 600 wersji gry, od pierwszego wydania z 2012 roku aż po 2026 rok, znowu działa. Graj na starych mapach KoGaMy, buduj własne światy i spotykaj znajomych prosto w przeglądarce albo w launcherze na Windowsa i Linuxa."
     },
     "features": {
       "versions": {
@@ -118,7 +118,7 @@
       },
       "versions": {
         "question": "Czy mogę grać w stare wersje KoGaMy?",
-        "answer": "Tak. Launcher na Windowsa ma ponad 600 wersji KoGaMy, od 2012 do 2026 roku, a ponad 500 z nich działa też w przeglądarce, bez instalacji."
+        "answer": "Tak. Launcher na Windowsa i Linuxa ma ponad 600 wersji KoGaMy, od 2012 do 2026 roku, a ponad 500 z nich działa też w przeglądarce, bez instalacji."
       },
       "maps": {
         "question": "Czy wciąż mogę grać na starych mapach KoGaMy?",

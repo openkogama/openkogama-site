@@ -86,7 +86,7 @@
     "nextVideo": "Next video",
     "intro": {
       "heading": "Play classic KoGaMa again",
-      "text": "OpenKogama brings back the KoGaMa you remember. More than 600 versions of the game, from the first 2012 build to 2026, work again. Play old KoGaMa maps, build your own worlds and meet your friends, right in the browser or with the launcher for Windows."
+      "text": "OpenKogama brings back the KoGaMa you remember. More than 600 versions of the game, from the first 2012 build to 2026, work again. Play old KoGaMa maps, build your own worlds and meet your friends, right in the browser or with the launcher for Windows and Linux."
     },
     "features": {
       "versions": {
@@ -114,7 +114,7 @@
       },
       "versions": {
         "question": "Can I play old versions of KoGaMa?",
-        "answer": "Yes. The launcher for Windows has more than 600 KoGaMa versions, from 2012 to 2026, and over 500 of them also run in the browser with no install."
+        "answer": "Yes. The launcher for Windows and Linux has more than 600 KoGaMa versions, from 2012 to 2026, and over 500 of them also run in the browser with no install."
       },
       "maps": {
         "question": "Can I still play old KoGaMa maps?",

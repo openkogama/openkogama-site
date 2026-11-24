@@ -296,6 +296,24 @@ h1 {
   white-space: nowrap;
 }
 
+.platforms {
+  margin: -14px 0 0;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--tagline);
+}
+
+.platforms a {
+  color: inherit;
+  opacity: 0.75;
+  text-decoration: none;
+}
+
+.platforms a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 .button {
   --corner: 7px;
   --edge: 2px;
