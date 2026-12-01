@@ -60,6 +60,7 @@ const ADULT = "openkogama-adult";
 let adult = (() => { try { return localStorage.getItem(ADULT) === "1"; } catch { return false; } })();
 const reviewRating = ["mature", "hidden"].includes(new URLSearchParams(location.search).get("rating")) ? new URLSearchParams(location.search).get("rating") : null;
 let colors = null, meta = null, listPage = null, names = null, catalog = null;
+const metaInfos = new Map(), metaLists = new Map();
 let onMap = (new URLSearchParams(location.search).get("map") || "").split(",").map(Number).filter(map => map > 0);
 const favoritesCount = favoritesButton.querySelector(".count");
 const sentinel = document.createElement("div");
@@ -224,6 +225,57 @@ function metaTable() {
   return meta.then(table => table && latest && table.build === latest.build ? table : null);
 }
 
+function metaList(path) {
+  if (!metaLists.has(path)) {
+    metaLists.set(path, fetch(base + path).then(response => response.json()).catch(error => {
+      console.warn(error);
+      metaLists.delete(path);
+      return null;
+    }));
+  }
+  return metaLists.get(path);
+}
+
+async function metaRows(ids) {
+  if (!latest) return {};
+  if (!latest.meta) return (await metaTable())?.rows || {};
+  const missing = [...new Set(ids)].filter(id => !metaInfos.has(id));
+  if (missing.length) {
+    try {
+      const db = await openDatabase(latest.meta.database);
+      const found = await db.query(`SELECT id, name, type, desc, flags, rating, tags FROM meta WHERE id IN (${missing.map(() => "?").join(",")})`, missing);
+      for (const row of found) metaInfos.set(row.id, [row.name, row.type, row.desc, row.flags, row.rating, row.tags]);
+      for (const id of missing) if (!metaInfos.has(id)) metaInfos.set(id, null);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+  return Object.fromEntries(ids.filter(id => metaInfos.get(id)).map(id => [id, metaInfos.get(id)]));
+}
+
+async function adultIds() {
+  return new Set([...await ratingIds("mature"), ...await ratingIds("hidden")]);
+}
+
+async function hasMeta() {
+  return Boolean(latest?.meta || await metaTable());
+}
+
+async function typeIds(type) {
+  if (latest.meta) {
+    let id = 0;
+    return ((await metaList(`${latest.meta.types}${type}.json`)) || []).map(step => id += step);
+  }
+  const table = await metaTable();
+  return table ? Object.keys(table.rows).filter(id => table.rows[id][1] === type).map(Number) : [];
+}
+
+async function ratingIds(rating) {
+  if (latest.meta) return (await metaList(latest.meta.ratings))?.[rating] || [];
+  const table = await metaTable();
+  return table ? Object.keys(table.rows).filter(id => table.rows[id][4] === rating).map(Number) : [];
+}
+
 function mapNames() {
   names ??= fetch(base + latest.links.names).then(response => response.json()).catch(error => {
     console.warn(error);
@@ -279,9 +331,26 @@ function listMode() {
   return Boolean(reviewRating || onMap.length || colorSelect?.value || typeSelect?.value || searchWords().length);
 }
 
+function ftsWord(word) {
+  return `"${word.replace(/"/g, '""')}"`;
+}
+
+async function metaSearch(words) {
+  words = words.filter(word => /[\p{L}\p{N}]/u.test(word));
+  if (!words.length) return [];
+  const db = await openDatabase(latest.meta.database);
+  const exact = words.map(word => `(${ftsWord(word)} OR ${ftsWord(word + "s")})`).join(" ");
+  const prefix = words.map(word => ftsWord(word) + (word.length >= PREFIX_LENGTH ? "*" : "")).join(" ");
+  const ids = [];
+  for (const [table, match] of [["meta_names", exact], ["meta_search", prefix]]) {
+    ids.push(...(await db.query(`SELECT rowid AS id FROM ${table} WHERE ${table} MATCH ? ORDER BY rowid LIMIT 5000`, [match])).map(row => row.id));
+  }
+  return [...new Set(ids)];
+}
+
 async function searchIds(words) {
-  const table = await metaTable();
-  const exact = [], partial = [];
+  const table = latest.meta ? null : await metaTable();
+  const exact = latest.meta ? await metaSearch(words) : [], partial = [];
   for (const id of table ? Object.keys(table.rows) : []) {
     const [title, type, desc, , , tags] = table.rows[id];
     const text = `${title} ${type} ${desc} ${tags}`.toLowerCase();
@@ -290,7 +359,7 @@ async function searchIds(words) {
     (words.every(word => terms.has(word) || terms.has(word + "s")) ? exact : partial).push(Number(id));
   }
   const byId = (a, b) => a - b;
-  const named = [...exact.sort(byId), ...partial.sort(byId)];
+  const named = latest.meta ? exact : [...exact.sort(byId), ...partial.sort(byId)];
   if (latest.kind === "avatars") return named;
   const match = matchQuery();
   if (!match) return named;
@@ -307,14 +376,8 @@ async function filteredIds(withSearch) {
     const table = await colorTable();
     parts.push(table ? table.colors[colorSelect.value] || [] : []);
   }
-  if (typeSelect?.value) {
-    const table = await metaTable();
-    parts.push(table ? Object.keys(table.rows).filter(id => table.rows[id][1] === typeSelect.value).map(Number) : []);
-  }
-  if (reviewRating) {
-    const table = await metaTable();
-    parts.push(table ? Object.keys(table.rows).filter(id => table.rows[id][4] === reviewRating).map(Number) : []);
-  }
+  if (typeSelect?.value) parts.push(await typeIds(typeSelect.value));
+  if (reviewRating) parts.push(await ratingIds(reviewRating));
   const words = searchWords();
   const ranked = withSearch && words.length ? await searchIds(words) : null;
   if (!parts.length && !ranked) return null;
@@ -338,13 +401,13 @@ async function likedRows() {
     for (const sha of missing) if (!resolved.has(sha)) resolved.set(sha, null);
   }
   const names = await titles;
-  const table = await metaTable();
+  const infos = await metaRows(shas.map(sha => resolved.get(sha)?.id).filter(Boolean));
   const words = searchWords();
   return shas.map(sha => resolved.get(sha)).filter(row => row
     && (!allowed || allowed.has(row.id))
     && (!filter.value || KIND.matches(row, filter.value))
     && words.every(word => {
-      const info = table?.rows[row.id];
+      const info = infos[row.id];
       return latest.kind === "avatars"
         ? Boolean(info) && hasWord(`${info[0]} ${info[1]} ${info[2]} ${info[5]}`.toLowerCase(), word)
         : hasWord(`${names[row.map] || ""} ${info?.[0] || ""}`.toLowerCase(), word);
@@ -840,17 +903,17 @@ async function loadMore() {
   try {
     const page = await nextPage();
     const { next, done } = page;
-    const table = await metaTable();
+    const rated = adult ? null : await adultIds();
     if (current !== generation) return;
-    const rows = page.rows.filter(row => adult || !table?.rows[row.id]?.[4]);
+    const rows = page.rows.filter(row => !rated?.has(row.id));
     const cards = rows.map(card);
     grid.append(...cards);
     lastId = next;
     finished = done;
     status.textContent = finished ? (grid.children.length ? "" : emptyText()) : "";
-    Promise.all([titles, metaTable()]).then(([list, table]) => cards.forEach((article, i) => {
+    Promise.all([titles, metaRows(rows.map(row => row.id))]).then(([list, infos]) => cards.forEach((article, i) => {
       name(article, list[rows[i].map]);
-      const info = table?.rows[rows[i].id];
+      const info = infos[rows[i].id];
       if (!info) return;
       const title = article.querySelector(".name");
       if (info[0]) {
@@ -995,13 +1058,12 @@ async function start() {
       adult = true;
       try { localStorage.setItem(ADULT, "1"); } catch {}
     }
-    if (reviewRating) metaTable().then(table => {
-      const count = table ? Object.values(table.rows).filter(info => info[4] === reviewRating).length : 0;
-      summary.textContent = phrase("review", { count, rating: reviewRating });
+    if (reviewRating) ratingIds(reviewRating).then(ids => {
+      summary.textContent = phrase("review", { count: ids.length, rating: reviewRating });
     });
-    if (typeSelect) metaTable().then(table => {
-      typeSelect.hidden = !table;
-      if (adultButton) adultButton.hidden = !table || !Object.values(table.rows).some(info => info[4]);
+    if (typeSelect) Promise.all([hasMeta(), ratingIds("mature"), ratingIds("hidden")]).then(([available, mature, hidden]) => {
+      typeSelect.hidden = !available;
+      if (adultButton) adultButton.hidden = !available || !(mature.length || hidden.length);
       showAdult();
     });
     titles = fetch(base + latest.titles).then(response => response.json()).catch(error => {
