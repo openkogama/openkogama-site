@@ -6,7 +6,8 @@
       "models": "Modelos",
       "versions": "Versiones",
       "plugins": "Plugins",
-      "archive": "Archivo"
+      "archive": "Archivo",
+      "items": "Objetos"
     },
     "download": "Descargar",
     "notAffiliated": "Sin afiliación con Multiverse ApS.",
@@ -271,6 +272,41 @@
       "build": "modo construcción",
       "avatar": "avatar"
     }
+  },
+  "items": {
+    "title": "Objetos de KoGaMa - OpenKogama",
+    "description": "Armas personalizadas, armas cuerpo a cuerpo, disfraces, puertas y vehículos de mapas clásicos de KoGaMa, listos para descargar como .kgitem.",
+    "heading": "Objetos",
+    "loading": "Cargando objetos",
+    "search": "Buscar por nombre o mapa",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "categories": {
+      "gun": "Armas personalizadas",
+      "melee": "Armas cuerpo a cuerpo",
+      "costume": "Disfraces",
+      "door": "Puertas",
+      "hovercraft": "Aerodeslizadores",
+      "jetpack": "Jetpacks",
+      "fuel": "Combustible"
+    },
+    "details": {
+      "gun": "arma personalizada",
+      "melee": "arma cuerpo a cuerpo",
+      "costume": "disfraz",
+      "door": "puerta",
+      "hovercraft": "aerodeslizador",
+      "jetpack": "jetpack",
+      "fuel": "combustible"
+    },
+    "showEveryMap": "Mostrar objetos de todos los mapas",
+    "summary": "{items} objetos de {maps} mapas",
+    "unavailable": "Los objetos no están disponibles ahora",
+    "noneFound": "No se encontraron objetos",
+    "noLikedFound": "No se encontraron objetos favoritos",
+    "noLikedYet": "Aún no tienes objetos favoritos",
+    "couldNotLoad": "No se pudieron cargar los objetos",
+    "showFromMap": "Mostrar objetos de este mapa"
   },
   "account": {
     "title": "Cuenta - OpenKogama",

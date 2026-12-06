@@ -6,7 +6,8 @@
       "models": "Modèles",
       "versions": "Versions",
       "plugins": "Plugins",
-      "archive": "Archives"
+      "archive": "Archives",
+      "items": "Objets"
     },
     "download": "Télécharger",
     "notAffiliated": "Non affilié à Multiverse ApS.",
@@ -271,6 +272,41 @@
       "build": "mode construction",
       "avatar": "avatar"
     }
+  },
+  "items": {
+    "title": "Objets KoGaMa - OpenKogama",
+    "description": "Armes personnalisées, armes de mêlée, costumes, portes et véhicules des cartes classiques de KoGaMa, à télécharger en .kgitem.",
+    "heading": "Objets",
+    "loading": "Chargement des objets",
+    "search": "Rechercher par nom ou carte",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "categories": {
+      "gun": "Armes personnalisées",
+      "melee": "Armes de mêlée",
+      "costume": "Costumes",
+      "door": "Portes",
+      "hovercraft": "Aéroglisseurs",
+      "jetpack": "Jetpacks",
+      "fuel": "Carburant"
+    },
+    "details": {
+      "gun": "arme personnalisée",
+      "melee": "arme de mêlée",
+      "costume": "costume",
+      "door": "porte",
+      "hovercraft": "aéroglisseur",
+      "jetpack": "jetpack",
+      "fuel": "carburant"
+    },
+    "showEveryMap": "Afficher les objets de toutes les cartes",
+    "summary": "{items} objets de {maps} cartes",
+    "unavailable": "Les objets ne sont pas disponibles pour le moment",
+    "noneFound": "Aucun objet trouvé",
+    "noLikedFound": "Aucun objet aimé trouvé",
+    "noLikedYet": "Aucun objet aimé pour l'instant",
+    "couldNotLoad": "Impossible de charger les objets",
+    "showFromMap": "Afficher les objets de cette carte"
   },
   "account": {
     "title": "Compte - OpenKogama",

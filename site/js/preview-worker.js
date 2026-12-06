@@ -33,7 +33,7 @@ async function render({ url, offset, length }) {
 
 async function geometry({ url, offset, length }) {
   const parsed = await model(url, offset, length);
-  if (parsed.parts) {
+  if (parsed.parts && !parsed.item) {
     const avatar = buildParts(parsed, renderer.materials);
     if (!avatar) return { status: "too-big" };
     const transfer = avatar.parts.flatMap(part => [part.positions.buffer, part.normals.buffer, part.uvs.buffer, part.lights.buffer, part.tiles.buffer]);

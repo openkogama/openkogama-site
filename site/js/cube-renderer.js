@@ -34,10 +34,80 @@ function quaternionMatrix(x, y, z, w) {
   ];
 }
 
+function parseItem(view, bytes) {
+  let pos = 4;
+  const i32 = () => { pos += 4; return view.getInt32(pos - 4); };
+  const f32 = () => { pos += 4; return view.getFloat32(pos - 4); };
+  const text = () => {
+    let size = 0, shift = 0, b;
+    do { b = bytes[pos++]; size |= (b & 127) << shift; shift += 7; } while (b & 128);
+    pos += size;
+    return new TextDecoder().decode(bytes.subarray(pos - size, pos));
+  };
+  const skip = size => { pos += size; return null; };
+  const value = type => {
+    switch (type) {
+      case 0: return i32();
+      case 1: case 4: return Array.from({ length: i32() }, i32);
+      case 2: return f32();
+      case 3: return Array.from({ length: i32() }, f32);
+      case 5: case 9: return bytes[pos++];
+      case 6: return skip(i32());
+      case 7: return text();
+      case 8: return table();
+      case 10: return skip(8);
+      case 11: return skip(8 * i32());
+      default: throw new Error(`item value type ${type}`);
+    }
+  };
+  const table = () => {
+    const out = {};
+    for (let count = i32(); count > 0; count--) {
+      const name = text();
+      out[name] = value(bytes[pos++]);
+    }
+    return out;
+  };
+  const prototypes = new Map();
+  for (let count = i32(); count > 0; count--) {
+    const id = i32(), scale = f32();
+    i32();
+    const size = i32();
+    prototypes.set(id, { scale, start: pos });
+    pos += size;
+  }
+  const objects = new Map();
+  for (let count = i32(); count > 0; count--) {
+    const id = i32(), parent = i32();
+    i32();
+    const type = i32();
+    const values = Array.from({ length: 10 }, f32);
+    objects.set(id, { parent, type, values, data: table() });
+  }
+  const world = (id, depth = 0) => {
+    const object = objects.get(id);
+    if (!object || depth > objects.size) return { matrix: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], offset: [0, 0, 0] };
+    const v = object.values;
+    const local = multiply(quaternionMatrix(v[3], v[4], v[5], v[6]), [[v[7], 0, 0], [0, v[8], 0], [0, 0, v[9]]]);
+    if (object.parent === -1) return { matrix: local, offset: [0, 0, 0] };
+    const up = world(object.parent, depth + 1);
+    return { matrix: multiply(up.matrix, local), offset: apply(up.matrix, v.slice(0, 3)).map((x, i) => x + up.offset[i]) };
+  };
+  const parts = [];
+  for (const [id, object] of objects) {
+    const prototype = object.type === 1 && prototypes.get(object.data.protoTypeID);
+    if (!prototype) continue;
+    const { matrix, offset } = world(id);
+    parts.push({ index: parts.length, scale: prototype.scale, cubes: readCubes(view, bytes, prototype.start), rotation: matrix, offset });
+  }
+  return { parts, turn: MODEL_TURN, item: [...objects.values()] };
+}
+
 export function parseModel(buffer) {
   const view = new DataView(buffer);
   const bytes = new Uint8Array(buffer);
   const magic = String.fromCharCode(...bytes.subarray(0, 4));
+  if (magic === "OKI1") return parseItem(view, bytes);
   if (magic === "OKA1") {
     const parts = [];
     let pos = 5;
@@ -237,7 +307,7 @@ export function buildMesh(model, materials) {
   if (triangles.length === 0) return null;
   const { center, fit } = bounds(triangles.flatMap(t => t.points));
   const mesh = arrays(triangles, center, fit);
-  if (!model.parts) mesh.camera = MODEL_CAMERA;
+  if (!model.parts || model.item) mesh.camera = MODEL_CAMERA;
   return mesh;
 }
 

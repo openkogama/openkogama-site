@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title data-i18n="items.title">KoGaMa Items - OpenKogama</title>
+<meta name="description" data-i18n-attr="content:items.description" content="Custom guns, melee weapons, costumes, doors and vehicles from classic KoGaMa maps, ready to download as .kgitem.">
+<link rel="canonical" href="https://openkogama.org/items/">
+<meta property="og:title" data-i18n-attr="content:items.title" content="KoGaMa Items - OpenKogama">
+<meta property="og:description" data-i18n-attr="content:items.description" content="Custom guns, melee weapons, costumes, doors and vehicles from classic KoGaMa maps, ready to download as .kgitem.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openkogama.org/items/">
+<meta property="og:site_name" content="OpenKogama">
+<meta property="og:image" content="https://openkogama.org/img/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/models.css">
+<script src="../js/i18n.js"></script>
+<script src="../js/vendor/sql.js-httpvfs/index.js"></script>
+<script type="module" src="../js/models.js"></script>
+</head>
+<body class="gallery" data-kind="items" data-i18n-vars="--too-big:common.tooBig;--preview-unavailable:common.previewUnavailable;--loading:common.loading">
+<header class="top">
+  <a class="brand" href="../"><img src="../img/icon-192.png" alt="">OPENKOGAMA</a>
+  <nav class="sections">
+    <a class="button nav" href="../plugins/" data-i18n="common.nav.plugins">Plugins</a>
+    <a class="button nav" href="../archive/" aria-current="page" data-i18n="common.nav.archive">Archive</a>
+    <a class="button nav" href="../play/" data-i18n="common.play">Play</a>
+  </nav>
+</header>
+<main class="models">
+  <h1 data-i18n="items.heading">Items</h1>
+  <p class="summary" id="summary" data-i18n="items.loading">Loading items</p>
+  <form class="filters" id="filters">
+    <input class="line" type="search" id="search" placeholder="Search by name or map" data-i18n-attr="placeholder:items.search" autocomplete="off">
+    <select class="line" id="filter" aria-label="Category" data-i18n-attr="aria-label:items.category">
+      <option value="" data-i18n="items.allCategories">All categories</option>
+      <option value="gun" data-i18n="items.categories.gun">Custom guns</option>
+      <option value="melee" data-i18n="items.categories.melee">Melee weapons</option>
+      <option value="costume" data-i18n="items.categories.costume">Costumes</option>
+      <option value="door" data-i18n="items.categories.door">Doors</option>
+      <option value="hovercraft" data-i18n="items.categories.hovercraft">Hovercrafts</option>
+      <option value="jetpack" data-i18n="items.categories.jetpack">Jetpacks</option>
+      <option value="fuel" data-i18n="items.categories.fuel">Fuel</option>
+    </select>
+    <select class="line" id="color" aria-label="Color" data-i18n-attr="aria-label:common.color" hidden>
+      <option value="" data-i18n="common.colors.all">All colors</option>
+      <option value="red" data-i18n="common.colors.red">Red</option>
+      <option value="orange" data-i18n="common.colors.orange">Orange</option>
+      <option value="yellow" data-i18n="common.colors.yellow">Yellow</option>
+      <option value="green" data-i18n="common.colors.green">Green</option>
+      <option value="blue" data-i18n="common.colors.blue">Blue</option>
+      <option value="purple" data-i18n="common.colors.purple">Purple</option>
+      <option value="pink" data-i18n="common.colors.pink">Pink</option>
+      <option value="brown" data-i18n="common.colors.brown">Brown</option>
+      <option value="black" data-i18n="common.colors.black">Black</option>
+      <option value="white" data-i18n="common.colors.white">White</option>
+      <option value="gray" data-i18n="common.colors.gray">Gray</option>
+    </select>
+    <select class="line" id="type" aria-label="Type" data-i18n-attr="aria-label:common.type" hidden>
+      <option value="" data-i18n="common.allTypes">All types</option>
+    </select>
+    <button class="line chip" type="button" id="map" title="Show items from every map" data-i18n-attr="title:items.showEveryMap" hidden><span class="label"></span><span aria-hidden="true">×</span></button>
+    <button class="line favorites adult" type="button" id="adult" aria-pressed="false" hidden><span>18+</span></button>
+    <button class="line favorites" type="button" id="favorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.4 12.9a4.8 4.8 0 0 1 6.8-6.8l.8.8.8-.8a4.8 4.8 0 0 1 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span data-i18n="common.liked">Liked</span><span class="count"></span></button>
+  </form>
+  <div class="grid" id="grid"></div>
+  <p class="status" id="status"></p>
+</main>
+<footer>
+  <p data-i18n="common.notAffiliated">Not affiliated with Multiverse ApS.</p>
+  <p class="legal-links"><a href="../terms/" data-i18n="common.terms">Terms</a> · <a href="../privacy/" data-i18n="common.privacy">Privacy</a></p>
+</footer>
+<script src="../js/footer.js"></script>
+<script src="../js/header.js"></script>
+</body>
+</html>

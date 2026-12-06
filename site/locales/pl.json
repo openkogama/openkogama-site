@@ -6,7 +6,8 @@
       "models": "Modele",
       "versions": "Wersje",
       "plugins": "Pluginy",
-      "archive": "Archiwum"
+      "archive": "Archiwum",
+      "items": "Itemy"
     },
     "download": "Pobierz",
     "notAffiliated": "Projekt niezwiązany z Multiverse ApS.",
@@ -331,6 +332,49 @@
       "build": "tryb budowania",
       "avatar": "awatar"
     }
+  },
+  "items": {
+    "title": "Itemy z KoGaMy - OpenKogama",
+    "description": "Custom guny, bronie białe, kostiumy, drzwi i pojazdy z map klasycznej KoGaMy, do pobrania jako .kgitem.",
+    "heading": "Itemy",
+    "loading": "Wczytywanie itemów",
+    "search": "Szukaj po nazwie lub mapie",
+    "category": "Kategoria",
+    "allCategories": "Wszystkie kategorie",
+    "categories": {
+      "gun": "Custom guny",
+      "melee": "Bronie białe",
+      "costume": "Kostiumy",
+      "door": "Drzwi",
+      "hovercraft": "Poduszkowce",
+      "jetpack": "Jetpacki",
+      "fuel": "Paliwo"
+    },
+    "details": {
+      "gun": "custom gun",
+      "melee": "broń biała",
+      "costume": "kostium",
+      "door": "drzwi",
+      "hovercraft": "poduszkowiec",
+      "jetpack": "jetpack",
+      "fuel": "paliwo"
+    },
+    "showEveryMap": "Pokaż itemy ze wszystkich map",
+    "summary": "{items} itemów z {maps} map",
+    "unavailable": "Itemy są teraz niedostępne",
+    "noneFound": "Nie znaleziono itemów",
+    "noLikedFound": "Nie znaleziono polubionych itemów",
+    "noLikedYet": "Nie masz jeszcze polubionych itemów",
+    "couldNotLoad": "Nie udało się wczytać itemów",
+    "showFromMap": "Pokaż itemy z tej mapy",
+    "matureShown": "Itemy dla dorosłych są widoczne. Kliknij, aby je ukryć.",
+    "matureHidden": "Itemy dla dorosłych są ukryte. Kliknij, aby je pokazać.",
+    "matureConfirm": "Pokazuje itemy oznaczone jako treści dla dorosłych, zarchiwizowane tak, jak zrobili je gracze. Potwierdź, że masz co najmniej 18 lat.",
+    "reviewConfirm": "Tryb przeglądu pokazuje tylko itemy z oceną {rating}. Potwierdź, że masz co najmniej 18 lat.",
+    "review_one": "Przegląd: {count} item z oceną {rating}",
+    "review_few": "Przegląd: {count} itemy z oceną {rating}",
+    "review_many": "Przegląd: {count} itemów z oceną {rating}",
+    "review_other": "Przegląd: {count} itemu z oceną {rating}"
   },
   "account": {
     "title": "Konto - OpenKogama",

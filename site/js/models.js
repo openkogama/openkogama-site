@@ -6,6 +6,7 @@ import { LAUNCHER_ICON, openInLauncher } from "./launcher.js";
 import { liked, likedList, mapKey, toggle } from "./likes.js";
 
 const SOURCES = { map: 1, build: 2, class: 4, world: 8, placed: 16 };
+const CATEGORIES = { gun: 1, melee: 2, costume: 3, door: 4, hovercraft: 5, jetpack: 6, fuel: 7 };
 const KINDS = {
   models: {
     data: "https://cdn.openkogama.org/models/v2/",
@@ -25,6 +26,15 @@ const KINDS = {
     detail: row => i18n.t(row.sources & 4 ? "avatars.details.class" : row.sources & 8 ? "avatars.details.world" : row.sources & 16 ? "avatars.details.placed"
       : row.sources & 2 ? "avatars.details.build" : "avatars.details.avatar"),
     summary: latest => i18n.t("avatars.summary", { avatars: latest.avatars, maps: latest.maps }),
+  },
+  items: {
+    data: "https://cdn.openkogama.org/items/v1/",
+    extension: ".kgitem",
+    noun: "items",
+    matches: (row, value) => row.sources === CATEGORIES[value],
+    word: value => "zzcategory" + value,
+    detail: row => i18n.t(`items.details.${Object.keys(CATEGORIES).find(name => CATEGORIES[name] === row.sources) || "gun"}`),
+    summary: latest => i18n.t("items.summary", { items: latest.items, maps: latest.maps }),
   },
 };
 const KIND = KINDS[document.body.dataset.kind] || KINDS.models;
@@ -105,7 +115,7 @@ function openDatabase(source = latest.search || latest.database) {
 }
 
 function total() {
-  return latest.models ?? latest.avatars;
+  return latest.models ?? latest.avatars ?? latest.items;
 }
 
 function matchQuery() {
@@ -136,7 +146,7 @@ function hexAt(view, at) {
 
 function record(view, at, id) {
   const row = { id, sha256: hexAt(view, at), maps: view.getUint32(at + 32, true), cubes: view.getUint32(at + 36, true) };
-  if (latest.kind === "avatars") {
+  if (latest.kind === "avatars" || latest.kind === "items") {
     return {
       ...row,
       sources: view.getUint8(at + 40),
@@ -483,7 +493,7 @@ async function pagePreviews() {
     },
     async geometry(row) {
       const parsed = await loadModel(packUrl(row.pack), row.offset, row.length);
-      if (parsed.parts) {
+      if (parsed.parts && !parsed.item) {
         const avatar = buildParts(parsed, latest.materials);
         return avatar ? { status: "ok", avatar } : { status: "too-big" };
       }
@@ -602,12 +612,12 @@ function saveButton(row, article) {
 function addButton(row, article) {
   const button = iconButton("import", i18n.t("common.addToLauncher"), LAUNCHER_ICON);
   button.addEventListener("click", () => openInLauncher({
-    kind: latest.kind === "avatars" ? "avatar" : "model",
+    kind: latest.kind === "avatars" ? "avatar" : latest.kind === "items" ? "item" : "model",
     name: article.avatarInfo?.[0] || article.mapName || "",
     urls: [packUrl(row.pack)],
     offset: row.offset,
     length: row.length,
-    scale: latest.kind !== "avatars" && row.scale > 0 ? row.scale : undefined,
+    scale: latest.kind !== "avatars" && latest.kind !== "items" && row.scale > 0 ? row.scale : undefined,
     sha256: row.sha256,
   }));
   return button;
