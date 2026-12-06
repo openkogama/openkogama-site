@@ -13,7 +13,7 @@
     archive.setAttribute("aria-haspopup", "true");
     archive.setAttribute("aria-expanded", "false");
     const list = document.createElement("ul");
-    for (const [path, key, text] of [["archive/", "common.nav.archive", "Archive"], ["maps/", "common.nav.maps", "Maps"], ["models/", "common.nav.models", "Models"], ["avatars/", "common.nav.avatars", "Avatars"]]) {
+    for (const [path, key, text] of [["archive/", "common.nav.archive", "Archive"], ["maps/", "common.nav.maps", "Maps"], ["models/", "common.nav.models", "Models"], ["avatars/", "common.nav.avatars", "Avatars"], ["items/", "common.nav.items", "Items"]]) {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = new URL(path, root).href;
