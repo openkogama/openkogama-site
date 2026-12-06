@@ -58,7 +58,7 @@ const mapButton = document.getElementById("map");
 const ADULT = "openkogama-adult";
 let adult = (() => { try { return localStorage.getItem(ADULT) === "1"; } catch { return false; } })();
 const reviewRating = ["mature", "hidden"].includes(new URLSearchParams(location.search).get("rating")) ? new URLSearchParams(location.search).get("rating") : null;
-let colors = null, meta = null, info = null, listPage = null, names = null, catalog = null;
+let colors = null, meta = null, listPage = null, names = null, catalog = null;
 let onMap = (new URLSearchParams(location.search).get("map") || "").split(",").map(Number).filter(map => map > 0);
 const favoritesCount = favoritesButton.querySelector(".count");
 const sentinel = document.createElement("div");
@@ -106,13 +106,9 @@ function total() {
   return latest.models ?? latest.avatars;
 }
 
-function wordTerms() {
-  return search.value.trim().split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word))
-    .map(word => `"${word.replace(/"/g, '""')}"${word.length >= PREFIX_LENGTH ? "*" : ""}`);
-}
-
 function matchQuery() {
-  const words = wordTerms();
+  const words = search.value.trim().split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word))
+    .map(word => `"${word.replace(/"/g, '""')}"${word.length >= PREFIX_LENGTH ? "*" : ""}`);
   if (filter.value) words.push(KIND.word(filter.value));
   return words.join(" ");
 }
@@ -227,31 +223,6 @@ function metaTable() {
   return meta.then(table => table && latest && table.build === latest.build ? table : null);
 }
 
-function infoDatabase() {
-  if (!latest || latest.kind === "avatars") return Promise.resolve(null);
-  info ??= fetch(base + "info.json", { cache: "no-cache" }).then(response => response.ok ? response.json() : null).catch(() => null);
-  return info.then(source => source ? openDatabase(source) : null).catch(error => {
-    console.warn(error);
-    return null;
-  });
-}
-
-async function infoRows(ids, table) {
-  const wanted = ids.filter(id => !table?.rows[id]);
-  const found = new Map();
-  const db = wanted.length ? await infoDatabase() : null;
-  if (!db) return found;
-  const rows = await db.query(`SELECT id, name, kind, description, flags, rating, tags FROM info WHERE id IN (${wanted.map(() => "?").join(",")})`, wanted);
-  for (const row of rows) found.set(row.id, [row.name, row.kind, row.description, row.flags, row.rating, row.tags]);
-  return found;
-}
-
-async function infoIds(where, values) {
-  const db = await infoDatabase();
-  if (!db) return [];
-  return (await db.query(`SELECT id FROM info WHERE ${where} ORDER BY id LIMIT 5000`, values).catch(() => [])).map(row => row.id);
-}
-
 function mapNames() {
   names ??= fetch(base + latest.links.names).then(response => response.json()).catch(error => {
     console.warn(error);
@@ -320,17 +291,12 @@ async function searchIds(words) {
   const byId = (a, b) => a - b;
   const named = [...exact.sort(byId), ...partial.sort(byId)];
   if (latest.kind === "avatars") return named;
-  const terms = wordTerms().join(" ");
-  const infoDb = terms ? await infoDatabase() : null;
-  const described = infoDb
-    ? (await infoDb.query("SELECT rowid AS id FROM info_search WHERE info_search MATCH ? ORDER BY rowid LIMIT 5000", [terms]).catch(() => [])).map(row => row.id)
-    : [];
   const match = matchQuery();
-  if (!match) return [...named, ...described];
+  if (!match) return named;
   const db = await openDatabase();
   const name = latest.search?.table || "model_search";
   const found = (await db.query(`SELECT rowid AS id FROM ${name} WHERE ${name} MATCH ? ORDER BY rowid LIMIT 5000`, [match])).map(row => row.id);
-  return [...named, ...described, ...found];
+  return [...named, ...found];
 }
 
 async function filteredIds(withSearch) {
@@ -342,13 +308,11 @@ async function filteredIds(withSearch) {
   }
   if (typeSelect?.value) {
     const table = await metaTable();
-    const listed = table ? Object.keys(table.rows).filter(id => table.rows[id][1] === typeSelect.value).map(Number) : [];
-    parts.push([...listed, ...await infoIds("kind = ?", [typeSelect.value])]);
+    parts.push(table ? Object.keys(table.rows).filter(id => table.rows[id][1] === typeSelect.value).map(Number) : []);
   }
   if (reviewRating) {
     const table = await metaTable();
-    const listed = table ? Object.keys(table.rows).filter(id => table.rows[id][4] === reviewRating).map(Number) : [];
-    parts.push([...listed, ...await infoIds("rating = ?", [reviewRating])]);
+    parts.push(table ? Object.keys(table.rows).filter(id => table.rows[id][4] === reviewRating).map(Number) : []);
   }
   const words = searchWords();
   const ranked = withSearch && words.length ? await searchIds(words) : null;
@@ -375,14 +339,11 @@ async function likedRows() {
   const names = await titles;
   const table = await metaTable();
   const words = searchWords();
-  const extra = words.length
-    ? await infoRows(shas.map(sha => resolved.get(sha)?.id).filter(Boolean), table).catch(() => new Map())
-    : new Map();
   return shas.map(sha => resolved.get(sha)).filter(row => row
     && (!allowed || allowed.has(row.id))
     && (!filter.value || KIND.matches(row, filter.value))
     && words.every(word => {
-      const info = table?.rows[row.id] || extra.get(row.id);
+      const info = table?.rows[row.id];
       return latest.kind === "avatars"
         ? Boolean(info) && hasWord(`${info[0]} ${info[1]} ${info[2]} ${info[5]}`.toLowerCase(), word)
         : hasWord(`${names[row.map] || ""} ${info?.[0] || ""}`.toLowerCase(), word);
@@ -865,9 +826,8 @@ async function loadMore() {
     const page = await nextPage();
     const { next, done } = page;
     const table = await metaTable();
-    const extra = await within(infoRows(page.rows.map(row => row.id), table), 8000, "info timed out").catch(() => new Map());
     if (current !== generation) return;
-    const rows = page.rows.filter(row => adult || !(table?.rows[row.id] || extra.get(row.id))?.[4]);
+    const rows = page.rows.filter(row => adult || !table?.rows[row.id]?.[4]);
     const cards = rows.map(card);
     grid.append(...cards);
     lastId = next;
@@ -875,7 +835,7 @@ async function loadMore() {
     status.textContent = finished ? (grid.children.length ? "" : emptyText()) : "";
     Promise.all([titles, metaTable()]).then(([list, table]) => cards.forEach((article, i) => {
       name(article, list[rows[i].map]);
-      const info = table?.rows[rows[i].id] || extra.get(rows[i].id);
+      const info = table?.rows[rows[i].id];
       if (!info) return;
       const title = article.querySelector(".name");
       if (info[0]) {
