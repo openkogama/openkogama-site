@@ -115,7 +115,7 @@ function openDatabase(source = latest.search || latest.database) {
 }
 
 function total() {
-  return latest.models ?? latest.avatars ?? latest.items;
+  return latest[kindName()];
 }
 
 function matchQuery() {
