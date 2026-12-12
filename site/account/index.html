@@ -57,6 +57,10 @@
   .field.password { margin-bottom: 4px; }
   .forgot { align-self: flex-start; margin-bottom: 20px; font-size: 14px; }
   .captcha { min-height: 65px; margin-bottom: 16px; }
+  .sso[hidden] { display: none; }
+  .google { display: flex; justify-content: center; min-height: 44px; margin-bottom: 16px; color-scheme: light; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 14px; color: var(--sub); }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--card-edge); }
   .agree { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 16px; font-size: 14px; line-height: 1.4; color: var(--sub); cursor: pointer; }
   .agree input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
   .error { margin: -4px 0 16px; font-size: 14px; color: var(--danger); }
@@ -96,6 +100,7 @@
   <form class="card" id="signin" hidden>
     <h2 data-i18n="account.welcome">Welcome back!</h2>
     <p class="sub" data-i18n="account.welcomeSub">Good to see you again!</p>
+    <div class="sso" hidden><div class="google"></div><p class="or" data-i18n="account.or">or</p></div>
     <div class="field">
       <label for="signin-login"><span data-i18n="account.nameOrEmail">Name or email</span><i>*</i></label>
       <div class="box"><input id="signin-login" name="login" autocomplete="username" required></div>
@@ -114,6 +119,7 @@
   <form class="card" id="create" hidden>
     <h2 data-i18n="account.createHeading">Create an account</h2>
     <p class="sub" data-i18n="account.createSub">One account for every OpenKogama server.</p>
+    <div class="sso" hidden><div class="google"></div><p class="or" data-i18n="account.or">or</p></div>
     <div class="field">
       <label for="create-name"><span data-i18n="account.name">Name</span><i>*</i></label>
       <div class="box"><input id="create-name" name="name" autocomplete="username" maxlength="20" required></div>
@@ -134,6 +140,20 @@
     <p class="error" role="alert"></p>
     <button class="button accent" type="submit" data-i18n="account.continue">Continue</button>
     <p class="alt"><a class="link" href="#signin" data-i18n="account.haveAccount">Already have an account?</a></p>
+  </form>
+
+  <form class="card" id="googlename" hidden>
+    <h2 data-i18n="account.pickName">Choose a name</h2>
+    <p class="sub" data-i18n="account.pickNameSub">One more step: the name other players see.</p>
+    <div class="field">
+      <label for="googlename-name"><span data-i18n="account.name">Name</span><i>*</i></label>
+      <div class="box"><input id="googlename-name" name="name" autocomplete="username" maxlength="20" required></div>
+      <small data-i18n="account.nameHint">3 to 20 letters, digits or _. Other players see it.</small>
+    </div>
+    <label class="agree"><input type="checkbox" name="agree" required><span data-i18n="account.agree">I'm at least 13 years old and I accept the <a class="link" href="../terms/" target="_blank" rel="noopener" data-i18n-slot="terms" data-i18n="account.terms">Terms of Use</a> and the <a class="link" href="../privacy/" target="_blank" rel="noopener" data-i18n-slot="privacy" data-i18n="account.privacy">Privacy Policy</a>.</span></label>
+    <p class="error" role="alert"></p>
+    <button class="button accent" type="submit" data-i18n="account.continue">Continue</button>
+    <p class="alt"><a class="link" href="#signin" data-i18n="account.backToSignIn">Back to sign in</a></p>
   </form>
 
   <form class="card" id="confirm" hidden>
@@ -231,6 +251,7 @@
   <form class="card" id="delete" hidden>
     <h2 data-i18n="account.deleteHeading">Delete your account?</h2>
     <p class="sub" data-i18n="account.deleteSub">Your account, email and sign-ins are deleted right away. This can't be undone.</p>
+    <div class="sso" hidden><p class="note" data-i18n="account.confirmGoogle">Confirm with the Google account you sign in with.</p><div class="google"></div></div>
     <div class="field">
       <label for="delete-password"><span data-i18n="account.password">Password</span><i>*</i></label>
       <div class="box secret"><input id="delete-password" name="password" type="password" autocomplete="current-password" required><button type="button" aria-label="Show password" data-i18n-attr="aria-label:account.showPassword" aria-pressed="false"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button></div>
@@ -255,5 +276,6 @@
 <script src="../js/header.js"></script>
 <script src="../js/account.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=openkogamaCaptcha" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>

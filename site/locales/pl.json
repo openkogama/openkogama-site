@@ -433,6 +433,10 @@
     "noEmail": "Nie dodano jeszcze e-maila",
     "changeEmail": "Zmień e-mail",
     "addEmail": "Dodaj e-mail, żeby móc zresetować zapomniane hasło",
+    "or": "lub",
+    "pickName": "Wybierz nick",
+    "pickNameSub": "Jeszcze jeden krok: nick, który zobaczą inni gracze.",
+    "confirmGoogle": "Potwierdź kontem Google, którym się logujesz.",
     "errors": {
       "offline": "Nie udało się połączyć z serwerem kont OpenKogama, sprawdź połączenie.",
       "status": "Coś poszło nie tak ({status}), spróbuj ponownie później."

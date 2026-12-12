@@ -415,6 +415,10 @@
     "noEmail": "No email yet",
     "changeEmail": "Change email",
     "addEmail": "Add an email to reset a forgotten password",
+    "or": "or",
+    "pickName": "Choose a name",
+    "pickNameSub": "One more step: the name other players see.",
+    "confirmGoogle": "Confirm with the Google account you sign in with.",
     "errors": {
       "offline": "Could not reach OpenKogama accounts, check your connection.",
       "status": "Something went wrong ({status}), try again later."

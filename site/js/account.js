@@ -3,9 +3,10 @@
   const API = LOCAL ? "http://127.0.0.1:8098" : "https://accounts.openkogama.org";
   const CAPTCHA = LOCAL ? "1x00000000000000000000AA" : "0x4AAAAAAFfc07yqRtMvq5vT";
   const GUARDED = ["signin", "create", "forgot"];
+  const GOOGLE = "975686868727-sfefjgokpu062vle5crlvgeqourcpjtd.apps.googleusercontent.com";
   const widgets = {};
   const KEY = "openkogama-account";
-  const VIEWS = ["signin", "create", "confirm", "forgot", "reset", "email", "emailcode", "account", "terms", "delete", "deleted"];
+  const VIEWS = ["signin", "create", "googlename", "confirm", "forgot", "reset", "email", "emailcode", "account", "terms", "delete", "deleted"];
   const requested = new URLSearchParams(location.search).get("launcher") || "";
   const launcher = /^[A-Za-z0-9_-]{43}$/.test(requested) ? requested : null;
   const next = (() => {
@@ -19,6 +20,8 @@
   let pending = "";
   let pendingPassword = "";
   let handedOff = false;
+  let credential = "";
+  let hasPassword = true;
 
   function saved() {
     try {
@@ -93,6 +96,12 @@
     fail(panel, "");
     if (id === "confirm" || id === "emailcode") panel.querySelector(".sent").textContent = i18n.t("account.codeSent", { email: pending });
     if (id === "reset") panel.querySelector(".sent").textContent = i18n.t("account.resetSent", { email: pending });
+    if (id === "delete") {
+      panel.querySelector(".sso").hidden = hasPassword;
+      panel.querySelector(".field").hidden = !hasPassword;
+      panel.elements.password.required = hasPassword;
+      panel.querySelector("button[type=submit]").hidden = !hasPassword;
+    }
     const first = panel.querySelector("input");
     if (first) first.focus();
     return panel;
@@ -127,8 +136,10 @@
       show("terms");
       return;
     }
+    hasPassword = !me.ok || me.data.password !== false;
     const panel = show("account");
     panel.querySelector(".name").textContent = me.ok ? me.data.name : session.name;
+    panel.querySelector(".mail").hidden = !hasPassword;
     const email = me.ok ? me.data.email || "" : "";
     panel.querySelector(".email").textContent = email || (me.ok ? i18n.t("account.noEmail") : "");
     panel.querySelector(".mail a").textContent = i18n.t(email ? "account.changeEmail" : "account.addEmail");
@@ -149,6 +160,49 @@
     }
     panel.querySelectorAll(".launcher").forEach(element => { element.hidden = false; });
     location.href = "openkogama://signed-in?code=" + encodeURIComponent(reply.data.code);
+  }
+
+  function visible() {
+    return VIEWS.map(view => document.getElementById(view)).find(panel => !panel.hidden);
+  }
+
+  async function withGoogle(response) {
+    const panel = visible();
+    if (panel.id === "delete") {
+      await remove(panel, { credential: response.credential });
+      return;
+    }
+    credential = response.credential;
+    const reply = await call("/google", { credential });
+    if (reply.ok && reply.data.choose) {
+      show("googlename");
+      return;
+    }
+    await signedIn(reply, panel);
+  }
+
+  function googleButtons() {
+    google.accounts.id.initialize({ client_id: GOOGLE, callback: withGoogle, ux_mode: "popup" });
+    const main = document.querySelector("main.account");
+    const width = Math.min(400, Math.min(480, main.clientWidth) - (matchMedia("(max-width: 600px)").matches ? 28 : 64));
+    const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline";
+    for (const id of ["signin", "create", "delete"])
+      google.accounts.id.renderButton(document.querySelector("#" + id + " .google"), {
+        theme, size: "large", shape: "rectangular", width, locale: i18n.lang, text: id === "create" ? "signup_with" : "continue_with",
+      });
+    document.querySelectorAll("#signin .sso, #create .sso").forEach(element => { element.hidden = false; });
+  }
+
+  async function remove(panel, proof) {
+    const session = saved();
+    const reply = await call("/delete", { token: session && session.token, ...proof });
+    if (!reply.ok) {
+      fail(panel, message(reply));
+      return;
+    }
+    panel.elements.password.value = "";
+    keep(null);
+    show("deleted");
   }
 
   function form(id, submit) {
@@ -247,16 +301,10 @@
     await showAccount();
   });
 
-  form("delete", async (fields, panel) => {
-    const session = saved();
-    const reply = await call("/delete", { token: session && session.token, password: fields.password.value });
-    if (!reply.ok) {
-      fail(panel, message(reply));
-      return;
-    }
-    fields.password.value = "";
-    keep(null);
-    show("deleted");
+  form("delete", (fields, panel) => remove(panel, { password: fields.password.value }));
+
+  form("googlename", async (fields, panel) => {
+    await signedIn(await call("/google", { credential, name: fields.name.value.trim(), terms: fields.agree.checked }), panel);
   });
 
   window.addEventListener("hashchange", () => {
@@ -304,4 +352,10 @@
   });
 
   i18n.ready.then(showAccount);
+
+  const googleLoaded = new Promise(resolve => {
+    if (window.google && google.accounts) resolve();
+    else window.onGoogleLibraryLoad = resolve;
+  });
+  if (GOOGLE) Promise.all([googleLoaded, i18n.ready]).then(googleButtons);
 })();
