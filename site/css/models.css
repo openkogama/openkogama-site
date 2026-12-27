@@ -265,6 +265,16 @@ select.line option {
   fill: currentColor;
 }
 
+.icon.wrong-name.on {
+  color: var(--link);
+  cursor: default;
+  opacity: 1;
+}
+
+.icon.wrong-name.on path {
+  fill: currentColor;
+}
+
 .picture .tools {
   position: absolute;
   top: -4px;
@@ -410,13 +420,14 @@ html.inspecting body {
 
 .inspector .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-start;
   align-items: stretch;
   gap: 8px;
 }
 
 .inspector .actions .button {
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 0;
   justify-content: center;
   padding-inline: 12px;
@@ -425,10 +436,11 @@ html.inspecting body {
   cursor: pointer;
 }
 
-.inspector .actions :is(.like, .import) {
+.inspector .actions :is(.like, .import, .wrong-name) {
   --cut: 7px;
   flex: none;
   width: 44px;
+  min-height: 44px;
   padding: 0;
   background: var(--chip);
   filter: none;
@@ -440,7 +452,7 @@ html.inspecting body {
   );
 }
 
-.inspector .actions :is(.like, .import):hover {
+.inspector .actions :is(.like, .import, .wrong-name):hover {
   background: var(--chip-hover);
 }
 
@@ -805,7 +817,7 @@ footer {
   outline-offset: -2px;
 }
 
-.inspector .actions :is(.like, .save, .import):focus-visible {
+.inspector .actions :is(.like, .save, .import, .wrong-name):focus-visible {
   outline: none;
   box-shadow: inset 0 -3px 0 var(--accent);
 }

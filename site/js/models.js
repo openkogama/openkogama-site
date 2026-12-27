@@ -40,6 +40,7 @@ const KINDS = {
 const KIND = KINDS[document.body.dataset.kind] || KINDS.models;
 const phrase = (key, vars) => i18n.t(`${KIND.noun}.${key}`, vars);
 const DATA = new URL(new URLSearchParams(location.search).get("data") || KIND.data, location.href).href;
+const NAME_REPORTS = "https://accounts.openkogama.org/names/report";
 const PAGE = 48;
 const PARALLEL = 4;
 const GAP = 64;
@@ -53,6 +54,7 @@ const DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 
 const RUN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4" r="2.3" fill="currentColor"/><path d="M13.5 7.5 11 13M13 8.6l-3.6 1.6M13 8.6l3.4 3M11 13l3 3-.6 4.6M11 13l-2.6 3.4H4.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const HEART_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.4 12.9a4.8 4.8 0 0 1 6.8-6.8l.8.8.8-.8a4.8 4.8 0 0 1 6.8 6.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 const OPEN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FLAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5L18 13H5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 const CUBE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 
@@ -623,6 +625,41 @@ function addButton(row, article) {
   return button;
 }
 
+const reportedNames = new Set();
+
+function showReported(button) {
+  button.disabled = true;
+  button.classList.add("on");
+  button.title = i18n.t("common.wrongNameSent");
+  button.setAttribute("aria-label", button.title);
+}
+
+async function reportName(row, given, button) {
+  button.disabled = true;
+  try {
+    const reply = await fetch(NAME_REPORTS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: kindName(), sha: row.sha256, name: given }),
+    });
+    if (!reply.ok) throw new Error(`report answered ${reply.status}`);
+    reportedNames.add(row.sha256);
+    for (const other of document.querySelectorAll(`.wrong-name[data-sha="${row.sha256}"]`)) showReported(other);
+  } catch (error) {
+    console.warn(error);
+    button.disabled = false;
+    button.title = i18n.t("common.wrongNameFailed");
+  }
+}
+
+function wrongNameButton(row, given) {
+  const button = iconButton("wrong-name", i18n.t("common.wrongName"), FLAG_ICON);
+  button.dataset.sha = row.sha256;
+  if (reportedNames.has(row.sha256)) showReported(button);
+  button.addEventListener("click", () => reportName(row, given, button));
+  return button;
+}
+
 function kindName() {
   return latest.kind || "models";
 }
@@ -756,7 +793,7 @@ function openInspector(row, article, opener) {
     meta,
     description: article.avatarInfo?.[2] || "",
     tints: Object.fromEntries(["--tint", "--tint-edge", "--tint-light", "--tint-light-edge"].map(name => [name, article.style.getPropertyValue(name)])),
-    actions: [likeButton(row), addButton(row, article), save],
+    actions: [likeButton(row), ...(article.avatarInfo?.[0] ? [wrongNameButton(row, article.avatarInfo[0])] : []), addButton(row, article), save],
     sources: sources?.list,
     atlas: base + "atlas.png",
     materials: latest.materials,
@@ -930,6 +967,7 @@ async function loadMore() {
         article.avatarInfo = info;
         title.textContent = info[0];
         title.title = list[rows[i].map] || "";
+        article.querySelector(".tools").prepend(wrongNameButton(rows[i], info[0]));
       }
       if (info[4]) {
         const badge = document.createElement("span");
