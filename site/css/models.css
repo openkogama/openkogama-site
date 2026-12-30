@@ -1,41 +1,22 @@
 :root {
-  --card-text: #0f0f0f;
-  --card-meta: rgb(0 0 0 / 0.6);
-  --card-shadow: none;
-  --chip: rgb(0 0 0 / 0.06);
-  --chip-hover: rgb(0 0 0 / 0.1);
-  --field-line: rgb(0 0 0 / 0.3);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --card-text: #ffffff;
-    --card-meta: rgb(255 255 255 / 0.72);
-    --card-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6));
-    --chip: rgb(0 0 0 / 0.22);
-    --chip-hover: rgb(0 0 0 / 0.32);
-    --field-line: rgb(255 255 255 / 0.35);
-  }
+  --card-text: #ffffff;
+  --card-meta: #9aa5ae;
+  --card-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6));
+  --chip: rgb(0 0 0 / 0.22);
+  --chip-hover: rgb(0 0 0 / 0.32);
+  --field-line: #323d47;
 }
 
 .card,
 .inspector .sheet {
-  --card: var(--tint-light, #f2f2f2);
-  --card-edge: var(--tint-light-edge, #dedede);
-}
-
-@media (prefers-color-scheme: dark) {
-  .card,
-  .inspector .sheet {
-    --card: var(--tint, #272727);
-    --card-edge: var(--tint-edge, #3a3a3a);
-  }
+  --card: var(--tint, #11161a);
+  --card-edge: var(--tint-edge, #323d47);
 }
 
 .models {
   flex: 1;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding-top: 28px;
 }
@@ -53,19 +34,20 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .line {
   width: 240px;
-  padding: 4px 2px;
+  min-height: 40px;
+  padding: 6px 10px;
   font: inherit;
   font-size: 0.95rem;
-  color: var(--heading);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--field-line);
+  color: var(--text);
+  background: var(--page);
+  border: 1px solid var(--field-line);
+  border-radius: 1px;
   outline: 0;
 }
 
@@ -77,6 +59,10 @@ select.line {
 select.line option {
   color: var(--text);
   background: var(--page);
+}
+
+.filters input.line {
+  flex: 1 1 240px;
 }
 
 .filters .favorites {
@@ -111,9 +97,7 @@ select.line option {
 }
 
 .card {
-  --corner: 7px;
   --edge: 2px;
-  --cut: var(--corner);
   position: relative;
   isolation: isolate;
   margin: 0;
@@ -122,22 +106,11 @@ select.line option {
 }
 
 .card::before {
-  --cut: calc(var(--corner) - 0.586 * var(--edge));
   content: "";
   position: absolute;
   inset: var(--edge);
   z-index: -1;
   background: var(--card);
-}
-
-.card,
-.card::before {
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .picture {
@@ -308,9 +281,7 @@ html.inspecting body {
 }
 
 .inspector .sheet {
-  --corner: 10px;
   --edge: 2px;
-  --cut: var(--corner);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -327,22 +298,11 @@ html.inspecting body {
 }
 
 .inspector .sheet::before {
-  --cut: calc(var(--corner) - 0.586 * var(--edge));
   content: "";
   position: absolute;
   inset: var(--edge);
   z-index: -1;
   background: var(--card);
-}
-
-.inspector .sheet,
-.inspector .sheet::before {
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .inspector .close {
@@ -437,19 +397,12 @@ html.inspecting body {
 }
 
 .inspector .actions :is(.like, .import, .wrong-name) {
-  --cut: 7px;
   flex: none;
   width: 44px;
   min-height: 44px;
   padding: 0;
   background: var(--chip);
   filter: none;
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .inspector .actions :is(.like, .import, .wrong-name):hover {
@@ -559,7 +512,6 @@ html.inspecting body {
   }
 
   .inspector .sheet {
-    --corner: 0px;
     --edge: 0px;
     display: flex;
     flex-direction: column;
@@ -602,7 +554,6 @@ html.inspecting body {
   }
 
   .inspector .close {
-    --cut: 7px;
     position: fixed;
     top: calc(10px + env(safe-area-inset-top));
     right: 10px;
@@ -630,14 +581,7 @@ html.inspecting body {
 }
 
 .card .picture {
-  --cut: 6px;
   background: var(--card);
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .picture .tools {
@@ -733,10 +677,8 @@ html.inspecting body {
   text-decoration: underline;
 }
 
-@media (prefers-color-scheme: dark) {
-  .tag {
-    background: rgb(255 255 255 / 0.16);
-  }
+.tag {
+  background: rgb(255 255 255 / 0.16);
 }
 
 .status {
@@ -760,7 +702,7 @@ footer {
   .line { width: 100%; }
   .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
   .filters input.line { grid-column: 1 / -1; }
-  .filters select.line { width: 100%; padding-inline: 0; font-size: 0.875rem; }
+  .filters select.line { width: 100%; padding-inline: 8px; font-size: 0.875rem; }
   .filters .favorites { justify-content: center; }
 }
 
@@ -805,7 +747,7 @@ footer {
 }
 
 .line:focus-visible {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
 }
 
 .picture:focus-visible {

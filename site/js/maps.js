@@ -288,6 +288,7 @@ async function play(map, button) {
   try {
     const { versions } = await detail(map);
     const query = new URLSearchParams({ import: versions[0].urls[0], name: map.name });
+    if (map.image && images) query.set("image", `${images}${map.image}.jpg`);
     location.href = "../play/?" + query;
   } catch (error) {
     button.disabled = false;

@@ -3,6 +3,7 @@ import { tint } from "./tint.js";
 import { createViewer } from "./viewer.js";
 import { closeInspector, inspect } from "./inspect.js";
 import { LAUNCHER_ICON, openInLauncher } from "./launcher.js";
+import { forGame, takeToGame } from "./take.js";
 import { liked, likedList, mapKey, toggle } from "./likes.js";
 
 const SOURCES = { map: 1, build: 2, class: 4, world: 8, placed: 16 };
@@ -611,11 +612,31 @@ function saveButton(row, article) {
   return button;
 }
 
+async function addToGame(row, name, button) {
+  button.disabled = true;
+  button.classList.remove("error");
+  try {
+    const avatar = latest.kind === "avatars";
+    const bytes = await loadBlob(packUrl(row.pack), row.offset, row.length);
+    await takeToGame(avatar ? "avatars" : "inventory", name, avatar ? avatarFile(bytes) : bytes, avatar || latest.kind === "items" ? 0 : row.scale);
+  } catch (error) {
+    button.classList.add("error");
+    button.disabled = false;
+    console.warn(row.sha256, error);
+  }
+}
+
 function addButton(row, article) {
+  const name = () => article.avatarInfo?.[0] || article.mapName || "";
+  if (forGame) {
+    const button = iconButton("import", i18n.t("play.addToGame"), LAUNCHER_ICON);
+    button.addEventListener("click", () => addToGame(row, name(), button));
+    return button;
+  }
   const button = iconButton("import", i18n.t("common.addToLauncher"), LAUNCHER_ICON);
   button.addEventListener("click", () => openInLauncher({
     kind: latest.kind === "avatars" ? "avatar" : latest.kind === "items" ? "item" : "model",
-    name: article.avatarInfo?.[0] || article.mapName || "",
+    name: name(),
     urls: [packUrl(row.pack)],
     offset: row.offset,
     length: row.length,

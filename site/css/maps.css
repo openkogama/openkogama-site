@@ -7,23 +7,14 @@
 }
 
 .map .picture {
-  --cut: 5px;
   aspect-ratio: 350 / 194;
   overflow: hidden;
   cursor: pointer;
   background: var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-opacity='.25' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E") center / 40px no-repeat;
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
-@media (prefers-color-scheme: dark) {
-  .map .picture {
-    background: var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E") center / 40px no-repeat;
-  }
+.map .picture {
+  background: var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E") center / 40px no-repeat;
 }
 
 .map .picture::before {
@@ -83,18 +74,11 @@
 }
 
 .inspector .actions :is(.save, .import, .page) {
-  --cut: 7px;
   flex: none;
   width: 44px;
   padding: 0;
   background: var(--chip);
   filter: none;
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .inspector .actions :is(.save, .import, .page):hover {
@@ -162,15 +146,8 @@
 
 @media (min-width: 701px) {
   .inspector .map-stage {
-    --cut: 7px;
     justify-self: stretch;
     width: 100%;
-    clip-path: polygon(
-      var(--cut) 0, calc(100% - var(--cut)) 0,
-      100% var(--cut), 100% calc(100% - var(--cut)),
-      calc(100% - var(--cut)) 100%, var(--cut) 100%,
-      0 calc(100% - var(--cut)), 0 var(--cut)
-    );
   }
 
   .inspector .map-stage img {
@@ -250,7 +227,7 @@
   padding: 0;
   font: inherit;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--link);
   cursor: pointer;
   background: none;
   border: 0;
@@ -259,10 +236,6 @@
 .share-cta .link:hover {
   color: var(--accent-hover);
   text-decoration: underline;
-}
-
-@media (prefers-color-scheme: dark) {
-  .share-cta .link { color: var(--accent-hover); }
 }
 
 .inspector.share {
@@ -329,9 +302,7 @@
   border-color: var(--accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  .share .drop { background: linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.04)), var(--card); }
-}
+.share .drop { background: linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.04)), var(--card); }
 
 .share .drop input {
   position: absolute;
@@ -452,7 +423,6 @@
 }
 
 .map-page .share-row .save {
-  --corner: 7px;
   flex: none;
   width: 44px;
   padding: 0;

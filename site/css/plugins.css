@@ -108,7 +108,6 @@
 }
 
 .reports li {
-  --cut: 6px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -138,7 +137,6 @@
 }
 
 .reports .dismiss {
-  --corner: 5px;
   flex: none;
   padding: 5px 14px;
   font-size: 0.85rem;
@@ -181,7 +179,6 @@
 }
 
 .plugin-page .mark {
-  --cut: 6px;
   flex: none;
   width: 52px;
   height: 52px;
@@ -214,9 +211,7 @@
 .plugin-page .panel,
 .banner,
 .gate {
-  --corner: 9px;
   --edge: 1px;
-  --cut: var(--corner);
   position: relative;
   isolation: isolate;
   background: var(--secondary-edge);
@@ -225,37 +220,11 @@
 .plugin-page .panel::before,
 .banner::before,
 .gate::before {
-  --cut: calc(var(--corner) - 0.586 * var(--edge));
   content: "";
   position: absolute;
   inset: var(--edge);
   z-index: -1;
   background: var(--secondary);
-}
-
-.plugin-page .panel,
-.plugin-page .panel::before,
-.banner,
-.banner::before,
-.gate,
-.gate::before,
-.plugin-page .mark,
-.plugin-page .media,
-.plugin-page .video,
-.plugin-page .shots button,
-.plugin-page .shots img,
-.release-list li,
-.reports li,
-.editor .box,
-.editor .box :is(input, textarea),
-.plugin-page .box,
-.plugin-page .box textarea {
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .plugin-page .panel {
@@ -287,7 +256,6 @@
 }
 
 .plugin-page .big {
-  --corner: 9px;
   justify-content: center;
   gap: 12px;
   padding: 13px 20px;
@@ -310,7 +278,6 @@
 }
 
 .plugin-page .share-link {
-  --corner: 7px;
   flex: 1;
   justify-content: center;
   gap: 8px;
@@ -326,7 +293,6 @@
 }
 
 .plugin-page .share-row .like {
-  --corner: 7px;
   flex: none;
   width: 44px;
   padding: 0;
@@ -396,7 +362,6 @@
 }
 
 .release-list li {
-  --cut: 6px;
   padding: 10px 12px;
   background: var(--chip);
 }
@@ -487,7 +452,6 @@
 
 .plugin-page .manage .button,
 .plugin-page .report .button {
-  --corner: 6px;
   padding: 6px 16px;
   font-size: 0.9rem;
   border: 0;
@@ -528,9 +492,7 @@
 
 .editor .box,
 .plugin-page .box {
-  --corner: 6px;
   --edge: 2px;
-  --cut: var(--corner);
   padding: var(--edge);
   background: var(--secondary-edge);
 }
@@ -542,7 +504,6 @@
 
 .editor .box :is(input, textarea),
 .plugin-page .box textarea {
-  --cut: calc(var(--corner) - 0.586 * var(--edge));
   display: block;
   width: 100%;
   padding: 8px 10px;
@@ -559,7 +520,6 @@
 }
 
 .plugin-page .media {
-  --cut: 7px;
   position: relative;
   display: block;
   aspect-ratio: 16 / 9;
@@ -689,7 +649,6 @@
 }
 
 .plugin-page .shots button {
-  --cut: 6px;
   display: block;
   aspect-ratio: 16 / 9;
   padding: 2px;
@@ -715,7 +674,6 @@
 }
 
 .plugin-page .shots img {
-  --cut: 5px;
   display: block;
   width: 100%;
   height: 100%;
@@ -818,13 +776,11 @@
   overflow-wrap: anywhere;
 }
 
-@media (prefers-color-scheme: dark) {
-  .plugin-page .release-get,
-  .plugin-page .number svg { color: var(--accent-hover); }
-  .plugin-page .release-get:hover { color: var(--heading); }
-  .plugin-page .media.blank { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); }
-  .plugin-page .media.blank:has(img) { background-image: none; }
-}
+.plugin-page .release-get,
+.plugin-page .number svg { color: var(--accent-hover); }
+.plugin-page .release-get:hover { color: var(--heading); }
+.plugin-page .media.blank { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); }
+.plugin-page .media.blank:has(img) { background-image: none; }
 
 @media (max-width: 700px) {
   .plugin-page h1 { font-size: 1.75rem; }
@@ -1062,7 +1018,6 @@ html.lightbox-open body {
 }
 
 .plugin-page .release-row .approve {
-  --corner: 6px;
   flex: none;
   grid-row: 2;
   grid-column: 1;
@@ -1104,7 +1059,6 @@ html.lightbox-open body {
 }
 
 .editor-icon {
-  --cut: 6px;
   flex: none;
   width: 48px;
   height: 48px;
@@ -1119,7 +1073,6 @@ html.lightbox-open body {
 }
 
 .editor-head .state {
-  --cut: 4px;
   padding: 2px 10px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -1139,7 +1092,6 @@ html.lightbox-open body {
 }
 
 .editor-head .button {
-  --corner: 6px;
   padding: 7px 18px;
   font-size: 0.9rem;
 }
@@ -1224,9 +1176,7 @@ html.lightbox-open body {
 }
 
 .editor .block {
-  --corner: 9px;
   --edge: 1px;
-  --cut: var(--corner);
   position: relative;
   isolation: isolate;
   min-width: 0;
@@ -1235,26 +1185,11 @@ html.lightbox-open body {
 }
 
 .editor .block::before {
-  --cut: calc(var(--corner) - 0.586 * var(--edge));
   content: "";
   position: absolute;
   inset: var(--edge);
   z-index: -1;
   background: var(--bar);
-}
-
-.editor .block,
-.editor .block::before,
-.editor .icon-frame,
-.editor .tile .shot,
-.editor .tile.add,
-.editor .dropzone {
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .editor .block h2 {
@@ -1364,7 +1299,6 @@ html.lightbox-open body {
 }
 
 .editor .dropzone {
-  --cut: 8px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1472,7 +1406,6 @@ html.lightbox-open body {
 }
 
 .editor .button {
-  --corner: 6px;
   padding: 9px 22px;
   border: 0;
   cursor: pointer;
@@ -1521,7 +1454,6 @@ html.lightbox-open body {
 }
 
 .editor .icon-frame {
-  --cut: 8px;
   display: grid;
   place-items: center;
   width: 88px;
@@ -1578,7 +1510,6 @@ html.lightbox-open body {
 }
 
 .editor .tile .shot {
-  --cut: 6px;
   position: relative;
   aspect-ratio: 16 / 9;
   background: #000000;
@@ -1657,7 +1588,6 @@ html.lightbox-open body {
 }
 
 .editor .tile.add {
-  --cut: 6px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1766,11 +1696,9 @@ html.lightbox-open body {
   justify-content: center;
 }
 
-@media (prefers-color-scheme: dark) {
-  .editor .done { color: var(--accent-hover); }
-  .release-name .current.pending { color: #f2c14e; }
-  .editor .icon-frame.blank { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); }
-}
+.editor .done { color: var(--accent-hover); }
+.release-name .current.pending { color: #f2c14e; }
+.editor .icon-frame.blank { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.3' stroke-width='1.6'%3E%3Cpath d='M12 3 3 7.5v9L12 21l9-4.5v-9z M3 7.5 12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); }
 
 @media (max-width: 960px) {
   .editor-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tabs" "main"; }
@@ -1899,15 +1827,8 @@ html.lightbox-open body {
 
 .editor .dropzone,
 .editor .tile.add {
-  --cut: 8px;
   background: var(--page);
   border: 1px solid var(--control-edge);
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
   transition: border-color 0.15s, background-color 0.15s;
 }
 
@@ -2254,9 +2175,7 @@ html.lightbox-open body {
 
 .editor .dropzone,
 .editor .tile.add {
-  --corner: 8px;
   --edge: 1px;
-  --cut: var(--corner);
   position: relative;
   isolation: isolate;
   border: 0;
@@ -2265,18 +2184,11 @@ html.lightbox-open body {
 
 .editor .dropzone::before,
 .editor .tile.add::before {
-  --cut: calc(var(--corner) - 0.586 * var(--edge));
   content: "";
   position: absolute;
   inset: var(--edge);
   z-index: -1;
   background: var(--page);
-  clip-path: polygon(
-    var(--cut) 0, calc(100% - var(--cut)) 0,
-    100% var(--cut), 100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%,
-    0 calc(100% - var(--cut)), 0 var(--cut)
-  );
 }
 
 .editor .dropzone {

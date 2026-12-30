@@ -60,7 +60,7 @@ function fileName(map) {
 
 function playLink(map) {
   const link = el("a", "button accent big");
-  link.href = "../play/?" + new URLSearchParams({ import: map.url, name: title(map) });
+  link.href = "../play/?" + new URLSearchParams({ import: map.url, name: title(map), ...(map.image ? { image: `${IMAGES}${map.image}.jpg` } : {}) });
   link.innerHTML = PLAY_ICON;
   link.append(el("span", null, i18n.t("common.play")));
   return link;

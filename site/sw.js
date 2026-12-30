@@ -1,5 +1,7 @@
 const SITE = "openkogama-site";
 const BUNDLES = /\/bundles-([^/]+)\/(.+)$/;
+const SCRIPTS = "openkogama-scripts";
+const SCRIPT = /\/api\/scripts\/[0-9a-f]{64}$/;
 const HASHED = /\/_framework\/.+\.[a-z0-9]{10}\.[a-z]+$/;
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -17,6 +19,11 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  if (SCRIPT.test(url.pathname)) {
+    event.respondWith(cacheFirst(request, SCRIPTS));
+    return;
+  }
+
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith("/play/build/")) {
     event.respondWith(caches.match(withoutSearch(request)).then(cached => cached || new Response("not installed", { status: 404 })));
@@ -30,11 +37,11 @@ async function fromBundles(set, path, request) {
   return cached || fetch(request);
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(request, name = SITE) {
   const cached = await caches.match(withoutSearch(request));
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) (await caches.open(SITE)).put(withoutSearch(request), response.clone());
+  if (response.ok) (await caches.open(name)).put(withoutSearch(request), response.clone());
   return response;
 }
 

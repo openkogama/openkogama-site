@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <title data-i18n="join.title">Join - OpenKogama</title>
 <meta name="description" data-i18n-attr="content:join.description" content="Join this game in the OpenKogama launcher.">
 <meta property="og:title" data-i18n-attr="content:join.title" content="Join - OpenKogama">
@@ -39,29 +39,14 @@
   <p class="legal-links"><a href="../terms/" data-i18n="common.terms">Terms</a> · <a href="../privacy/" data-i18n="common.privacy">Privacy</a></p>
 </footer>
 <script src="../js/download.js"></script>
+<script src="../js/servers.js"></script>
 <script>
 (() => {
   const what = document.getElementById("what");
   const open = document.getElementById("open");
   const hint = document.getElementById("hint");
 
-  function clean(text) {
-    text = (text || "").trim();
-    const code = /^p2p:([A-HJ-NP-Z2-9]{6})$/i.exec(text.replace(/[-\s]/g, ""));
-    if (code) return "p2p:" + code[1].toUpperCase();
-    try {
-      const url = new URL(text);
-      if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname !== "/") return null;
-      return url.origin;
-    } catch {
-      return null;
-    }
-  }
-
-  function shown(address) {
-    if (address.startsWith("p2p:")) return address.slice(4, 7) + "-" + address.slice(7);
-    return new URL(address).host;
-  }
+  const { clean, shown } = OpenKogamaServers;
 
   const server = clean(new URLSearchParams(location.search).get("server"));
   if (!server) {

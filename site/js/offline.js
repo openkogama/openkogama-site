@@ -80,6 +80,10 @@ const OpenKogamaOffline = (() => {
       await cache.put(buildKey(build.id, name), new Response(data, { headers: { "content-type": type } }));
     }
     await cache.put(buildKey(build.id, ".installed"), new Response("1"));
+    if (!build.replaces) return;
+    const own = buildKey(build.id, ""), old = buildKey(build.replaces, "").slice(0, -1);
+    for (const request of await cache.keys())
+      if (request.url.startsWith(old) && !request.url.startsWith(own)) await cache.delete(request);
   }
 
   function bundleKey(set, path) {

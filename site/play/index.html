@@ -15,189 +15,95 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../favicon.ico">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/home.css">
+<link rel="stylesheet" href="../css/servers.css">
+<link rel="stylesheet" href="../css/play.css">
 <script src="../js/i18n.js"></script>
-<style>
-  body { justify-content: center; align-items: center; gap: 12px; padding: 24px 16px 16px; }
-  .top { align-self: stretch; }
-  #game { position: relative; width: min(940px, 100%); aspect-ratio: 940 / 482; background: #000; box-shadow: var(--window-shadow); }
-  #unity, #unity canvas, #canvas { display: block; width: 100%; height: 100%; }
-  :root { --window: radial-gradient(circle at 50% 45%, #ffffff, #e6e6e6 85%); --window-text: #5f5f5f; --window-heading: #0f0f0f; --window-line: rgba(0, 0, 0, .35); --window-hint: rgba(0, 0, 0, .5); --window-scroll: rgba(0, 0, 0, .25); --window-scroll-hover: rgba(0, 0, 0, .4); --window-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 10px 40px rgba(0, 0, 0, .12); --bar: #f2f2f2; --bar-text: #0f0f0f; }
-  @media (prefers-color-scheme: dark) { :root { --window: radial-gradient(circle at 50% 45%, #2a2a2a, #0f0f0f 85%); --window-text: #aaaaaa; --window-heading: #ffffff; --window-line: rgba(255, 255, 255, .45); --window-hint: rgba(255, 255, 255, .6); --window-scroll: rgba(255, 255, 255, .35); --window-scroll-hover: rgba(255, 255, 255, .55); --window-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 40px rgba(0, 0, 0, .35); --bar: #111111; --bar-text: #eeeeee; } }
-  #launch, .panel { position: absolute; inset: 0; background: var(--window); }
-  #launch { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-  #launch[hidden], .panel[hidden], [hidden].toolbar, #world-form[hidden] { display: none; }
-  #launch h2, .panel h2 { margin: 0; color: var(--window-heading); }
-  #launch h2 { font: 400 3.2rem/1 "OpenKogama", system-ui, sans-serif; }
-  #current { margin-top: -6px; font-size: 1.1rem; color: var(--window-text); }
-  #game .button { border: 0; cursor: pointer; }
-  #game .button:disabled { opacity: .5; cursor: default; filter: none; }
-  #game .button:disabled::before { background: var(--fill); }
-  .panel { z-index: 2; display: flex; flex-direction: column; gap: 14px; padding: 20px 24px; }
-  .panel header { display: flex; gap: 12px; align-items: center; }
-  .panel h2 { flex: 1; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
-  .line { width: 220px; padding: 4px 2px; font: inherit; font-size: .95rem; color: var(--window-heading); background: none; border: 0; border-bottom: 1px solid var(--window-line); outline: 0; }
-  .line::placeholder { color: var(--window-hint); }
-  .line:focus { border-bottom-color: var(--window-heading); }
-  .line::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-  .close { padding: 0 4px; font-size: 2rem; line-height: 1; color: var(--window-heading); background: none; border: 0; cursor: pointer; opacity: .85; }
-  .close:hover { opacity: 1; }
-  .scroll { flex: 1; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: var(--window-scroll) transparent; }
-  .scroll::-webkit-scrollbar { width: 8px; }
-  .scroll::-webkit-scrollbar-track { background: transparent; }
-  .scroll::-webkit-scrollbar-thumb { background: var(--window-scroll); }
-  .scroll::-webkit-scrollbar-thumb:hover { background: var(--window-scroll-hover); }
-  #list h3 { margin: 14px 0 8px; font-size: 1.05rem; font-weight: 700; line-height: 1.2; color: var(--window-heading); }
-  #list h3:first-child { margin-top: 0; }
-  #world-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; gap: 16px 12px; }
-  .tile { display: grid; gap: 6px; padding: 0; font: inherit; font-size: .95rem; color: var(--window-heading); text-align: center; background: none; border: 0; cursor: pointer; }
-  .tile:hover { filter: brightness(1.1); }
-  .thumb, .thumb span { clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
-  .thumb { --corner: 7px; --edge: 3px; --cut: var(--corner); display: block; padding: var(--edge); background: var(--secondary-edge); }
-  .thumb span { --cut: calc(var(--corner) - 0.586 * var(--edge)); display: block; aspect-ratio: 5 / 2; background: var(--secondary) center / cover no-repeat; }
-  .tile.selected .thumb { background: var(--window-heading); }
-  .tile .name, .tile .line { display: block; width: 100%; height: 32px; margin: 0; padding: 4px 2px; font: inherit; font-size: .95rem; line-height: 23px; text-align: center; border: 0; border-bottom: 1px solid transparent; }
-  .tile .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tile .line { border-bottom-color: var(--window-heading); }
-  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-  .toolbar .actions { gap: 8px; }
-  .toolbar { align-items: center; }
-  .toolbar .button { padding: 8px 18px; }
-  .toolbar .manage .button { padding: 6px 12px; font-size: .85rem; }
-  #world-form { display: grid; gap: 12px; justify-items: start; }
-  #world-form .line { width: 320px; }
-  .templates { display: flex; flex-wrap: wrap; gap: 8px; }
-  .templates[hidden] { display: none; }
-  .templates .button { padding: 6px 14px; }
-  .note { min-height: 1.4em; margin: 0; font-size: .9rem; color: var(--window-heading); }
-  #below { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; width: min(940px, 100%); min-height: 1.8em; }
-  #below #back { justify-self: end; }
-  #below .brand { display: none; font-size: 1.3rem; text-decoration: none; }
-  .versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-  .versions .button { justify-content: center; padding: 6px 8px; }
-  .empty { color: var(--window-text); }
-  #action { display: grid; place-items: center; width: min(360px, 80%); margin-top: 8px; }
-  #action > * { grid-area: 1 / 1; }
-  #action > [hidden] { visibility: hidden; }
-  #progress { width: 100%; display: grid; gap: 8px; text-align: center; font-size: .9rem; color: var(--window-text); }
-  #error { max-width: 80%; min-height: 1.4em; margin: 0; text-align: center; font-size: .9rem; color: var(--window-heading); overflow-wrap: anywhere; }
-  #bar { height: 8px; background: var(--secondary-edge); overflow: hidden; }
-  #fill { width: 0; height: 100%; background: var(--primary); transition: width .2s; }
-  .link { font: inherit; font-size: .95rem; color: var(--heading); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  #status { grid-column: 2; color: var(--heading); font-size: .9rem; text-align: center; }
-  #below .brand { justify-self: start; }
-  #below .side { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 14px; }
-  .fullscreen { display: grid; place-items: center; width: 34px; height: 30px; padding: 0; color: var(--heading); background: none; border: 0; cursor: pointer; opacity: .8; }
-  .fullscreen:hover { opacity: 1; }
-  .fullscreen svg { width: 22px; height: 22px; }
-  .fullscreen .exit, html.full .fullscreen .enter { display: none; }
-  html.full .fullscreen .exit { display: block; }
-  #leave { position: absolute; top: 8px; left: 50%; z-index: 5; display: none; translate: -50% 0; color: #fff; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .9)) drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); opacity: .55; }
-  #leave:hover, #leave:focus-visible { opacity: 1; }
-  html.full #leave { display: grid; }
-  html.full, html.full body { overflow: hidden; }
-  html.full #game, #game:fullscreen { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; box-shadow: none; }
-  #game { margin-top: auto; }
-  body > footer { align-self: stretch; margin-top: auto; margin-bottom: -16px; }
-  #rotate { display: none; margin: 0; padding: 0 16px; font-size: .9rem; text-align: center; color: var(--heading); }
-  @media (max-width: 700px), (max-height: 520px) and (pointer: coarse) {
-    #game { margin-top: 0; }
-    body > footer, .top { display: none; }
-    body { justify-content: flex-start; gap: 0; padding: 0; }
-    #game { width: 100%; height: calc(100dvh - 48px); aspect-ratio: auto; box-shadow: none; }
-    #below { width: 100%; height: 48px; padding: 0 12px; color: var(--bar-text); background: var(--bar); }
-    #below .brand, #below a, #below button { color: var(--bar-text); }
-    #below .brand { display: inline-flex; font-size: 1.1rem; }
-    .panel { gap: 10px; padding: 14px 14px 12px; }
-    .panel header { flex-wrap: wrap; row-gap: 8px; }
-    .panel h2 { font-size: 1.3rem; }
-    .panel header .line { order: 3; width: 100%; }
-    #launch h2 { font-size: 2.4rem; }
-    #world-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px 10px; }
-    .tile { font-size: .85rem; }
-    .toolbar { gap: 8px; }
-    .toolbar .actions { width: 100%; flex-wrap: nowrap; }
-    .toolbar .actions .button { flex: 1 1 0; justify-content: center; padding: 9px 6px; white-space: nowrap; }
-    .toolbar .manage { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-    .toolbar .manage .button { padding: 7px 6px; }
-    #world-form, #world-form .line { width: 100%; }
-    .versions { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-  }
-  @media (max-width: 700px) and (orientation: portrait) {
-    body.playing #game { height: auto; aspect-ratio: 940 / 482; }
-    body.playing #rotate { display: block; margin-top: 14px; }
-  }
-  @media (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
-    #game { height: calc(100dvh - 40px); }
-    #below { height: 40px; }
-  }
-</style>
 </head>
 <body>
+<script>if (new URLSearchParams(location.search).has("server")) document.body.className = "stage";</script>
 <header class="top">
   <a class="brand" href="../"><img src="../img/icon-192.png" alt="">OPENKOGAMA</a>
   <nav class="sections">
-    <a class="button nav" href="../plugins/" data-i18n="common.nav.plugins">Plugins</a>
-    <a class="button nav" href="../archive/" data-i18n="common.nav.archive">Archive</a>
     <a class="button nav" href="../play/" aria-current="page" data-i18n="common.play">Play</a>
+    <a class="button nav" href="../servers/" data-i18n="common.nav.servers">Servers</a>
+    <a class="button nav" href="../archive/" data-i18n="common.nav.archive">Archive</a>
+    <a class="button nav" href="../plugins/" data-i18n="common.nav.plugins">Plugins</a>
   </nav>
 </header>
+<main class="servers library" id="library">
+  <h1 class="hidden" data-i18n="common.play">Play</h1>
+  <div class="kinds">
+    <div role="tablist">
+      <button class="button nav worlds-tab" type="button" role="tab" id="tab-worlds" aria-controls="shelf" aria-selected="true" data-i18n="play.worlds">Worlds</button>
+      <button class="button nav avatars-tab" type="button" role="tab" id="tab-avatars" aria-controls="shelf" aria-selected="false" tabindex="-1" data-i18n="common.nav.avatars">Avatars</button>
+      <button class="button nav inventory-tab" type="button" role="tab" id="tab-inventory" aria-controls="shelf" aria-selected="false" tabindex="-1" data-i18n="play.inventory">Inventory</button>
+    </div>
+    <button class="version" id="version" type="button" title="Change version" data-i18n-attr="title:play.changeVersion">KoGaMa</button>
+  </div>
+  <div id="shelf" role="tabpanel" aria-labelledby="tab-worlds">
+    <div class="tools">
+      <input id="find" type="search" autocomplete="off">
+      <button class="button control" id="new" type="button" data-i18n="play.newWorld">New world</button>
+      <a class="button control" id="archive" href="../maps/" data-i18n="play.fromArchive">From the archive</a>
+      <button class="button control" id="import" type="button" data-i18n="play.import">Import</button>
+    </div>
+    <p id="note" role="status"></p>
+    <div id="blank" hidden><p></p><a class="button accent" href="../models/?for=play" data-i18n="play.fromArchive">From the archive</a></div>
+    <div class="worlds" id="tiles"></div>
+    <p class="kept" id="kept" data-i18n="play.localOnly" hidden>Saved only in this browser. Export the ones you want to keep safe.</p>
+  </div>
+  <div class="bar" id="actions" hidden>
+    <div><b id="chosen"></b><span id="detail"></span></div>
+    <div class="buttons">
+      <button class="button control more" id="more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More" data-i18n-attr="aria-label:play.more;title:play.more">&bull;&bull;&bull;</button>
+      <button class="button control" id="second" type="button"></button>
+      <button class="button accent" id="first" type="button"></button>
+      <div class="choices" id="menu" role="menu" hidden></div>
+    </div>
+  </div>
+  <input id="file" type="file" multiple hidden>
+</main>
 <div id="game">
   <div id="unity"></div>
   <button class="fullscreen" id="leave" type="button" aria-label="Exit fullscreen" title="Exit fullscreen" data-i18n-attr="aria-label:play.exitFullscreen;title:play.exitFullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <div id="launch">
-    <h2>OPENKOGAMA</h2>
-    <div id="current">KoGaMa <span id="current-version"></span></div>
+    <h2 id="heading"></h2>
+    <div id="current"><span id="current-version"></span></div>
+    <div id="rules" hidden><b data-i18n="play.rules">Server rules</b><ul id="rule-list"></ul></div>
+    <label id="nick" hidden><span data-i18n="play.nicknameHint">Pick a nickname that other players will see</span><input id="nickname" class="line" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Nickname" data-i18n-attr="placeholder:play.nickname"></label>
     <div id="action">
       <div class="actions" id="buttons">
         <button class="button primary" id="play" data-i18n="common.play">Play</button>
+        <a class="button primary" id="instead" href="../join/" hidden></a>
         <button class="button secondary" id="change" data-i18n="play.changeVersion">Change version</button>
       </div>
       <div id="progress" hidden><div id="bar"><div id="fill"></div></div><span id="progress-text"></span></div>
     </div>
     <p id="error"></p>
   </div>
-  <div id="versions" class="panel" hidden>
-    <header>
-      <h2 data-i18n="play.versions">Versions</h2>
-      <input id="search" class="line" type="search" placeholder="Search version" aria-label="Search version" data-i18n-attr="placeholder:play.searchVersion;aria-label:play.searchVersion" autocomplete="off">
-      <button class="close" id="close" aria-label="Close" data-i18n-attr="aria-label:common.close">&times;</button>
-    </header>
-    <div id="list" class="scroll"></div>
-  </div>
-  <div id="worlds" class="panel" hidden>
-    <header>
-      <h2 data-i18n="play.worlds">Worlds</h2>
-      <button class="close" id="worlds-close" aria-label="Close" data-i18n-attr="aria-label:common.close">&times;</button>
-    </header>
-    <div id="world-list" class="scroll"></div>
-    <form id="world-form" hidden>
-      <input id="world-name" class="line" placeholder="World name" maxlength="64" autocomplete="off" aria-label="World name" data-i18n-attr="placeholder:play.worldName;aria-label:play.worldName">
-      <div id="templates" class="templates"></div>
-      <div class="actions">
-        <button class="button primary" id="world-save" type="submit" data-i18n="play.create">Create</button>
-        <button class="button secondary" id="world-cancel" type="button" data-i18n="play.cancel">Cancel</button>
-      </div>
-    </form>
-    <p class="note" id="world-note"></p>
-    <div class="toolbar" id="world-actions">
-      <div class="actions">
-        <button class="button primary" id="world-play" data-i18n="common.play">Play</button>
-        <button class="button secondary" id="world-build" data-i18n="play.build">Build</button>
-        <button class="button secondary" id="world-avatar" data-i18n="play.avatarEditor">Avatar editor</button>
-      </div>
-      <div class="actions manage">
-        <button class="button secondary" id="world-new" data-i18n="play.newWorld">New world</button>
-        <button class="button secondary" id="world-import" data-i18n="play.import">Import</button>
-        <button class="button secondary" id="world-export" data-i18n="play.export">Export</button>
-        <button class="button secondary" id="world-rename" data-i18n="play.rename">Rename</button>
-        <button class="button secondary" id="world-delete" data-i18n="play.delete">Delete</button>
-      </div>
-    </div>
-    <input id="world-file" type="file" accept=".kgmap,.kgm" hidden>
-  </div>
 </div>
 <div id="below"><a class="brand" href="../"><img src="../img/icon-192.png" alt="">OPENKOGAMA</a><div id="status"></div><div class="side"><button class="link" id="back" data-i18n="play.backToWorlds" hidden>Back to worlds</button><button class="fullscreen" id="fullscreen" type="button" aria-label="Fullscreen" title="Fullscreen" data-i18n-attr="aria-label:play.fullscreen;title:play.fullscreen"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div></div>
 <p id="rotate" data-i18n="play.rotate">Turn your phone sideways or tap the fullscreen button for a bigger view</p>
+<dialog class="window" id="versions" aria-labelledby="versions-title">
+  <header>
+    <h2 id="versions-title" data-i18n="play.versions">Versions</h2>
+    <button class="close" id="close" type="button" aria-label="Close" data-i18n-attr="aria-label:common.close">&times;</button>
+  </header>
+  <input id="version-search" type="search" placeholder="Search version" aria-label="Search version" data-i18n-attr="placeholder:play.searchVersion;aria-label:play.searchVersion" autocomplete="off">
+  <div id="list"></div>
+</dialog>
+<dialog class="window" id="ask">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <div id="fields"></div>
+    <div class="actions">
+      <button class="button control" type="button" id="ask-cancel" data-i18n="play.cancel">Cancel</button>
+      <button class="button accent" type="submit" id="ask-ok" value="ok"></button>
+    </div>
+  </form>
+</dialog>
 <footer>
   <div class="brand">
     <img src="../img/icon-192.png" alt="">
@@ -209,718 +115,9 @@
 <script src="../js/webgl-compat.js"></script>
 <script src="../js/offline.js"></script>
 <script src="../js/server.js"></script>
-<script>
-  const query = new URLSearchParams(location.search);
-  const external = query.get("server");
-  const server = external || "http://127.0.0.1:8080";
-  if (!external) OpenKogamaServer.install();
-  const status = document.getElementById("status");
-  const launch = document.getElementById("launch");
-  const currentVersion = document.getElementById("current-version");
-  const change = document.getElementById("change");
-  const panel = document.getElementById("versions");
-  const search = document.getElementById("search");
-  const buttons = document.getElementById("buttons");
-  const errorText = document.getElementById("error");
-  const list = document.getElementById("list");
-  const play = document.getElementById("play");
-  const progress = document.getElementById("progress");
-  const fill = document.getElementById("fill");
-  const progressText = document.getElementById("progress-text");
-  const ready = OpenKogamaOffline.register();
-  const DEFAULT_VERSION = "1.47.4";
-  let versions = [];
-  let selected = null;
-  let sessionMode = query.get("mode");
-  let sessionWorld = query.get("world");
-  const importUrl = query.get("import");
-  let pendingImport = importUrl && new URL(importUrl, location.href).origin === "https://cdn.openkogama.org"
-    ? { url: importUrl, name: query.get("name") } : null;
-
-  function remembered() {
-    try { return localStorage.getItem("openkogama-version"); } catch { return null; }
-  }
-
-  function remember(version) {
-    try { localStorage.setItem("openkogama-version", version); } catch {}
-  }
-
-  function sendToGame(target, method, value) {
-    if (window.gameInstance) gameInstance.SendMessage(target, method, value);
-    else SendMessage(target, method, value);
-  }
-
-  function reply(request, data, error) {
-    const callbackId = JSON.parse(request).callbackId;
-    const message = JSON.stringify(error ? { callbackId, error } : { callbackId, data });
-    setTimeout(() => sendToGame("BrowserComm", "ExternalCallback", message), 0);
-  }
-
-  function sessionUrl() {
-    return server + "/session?" + new URLSearchParams({
-      mode: sessionMode || "edit",
-      world: sessionWorld || "0",
-      profile: query.get("profile") || "1",
-      client: selected.version,
-      unity: selected.unity,
-      transport: "ws",
-    });
-  }
-
-  window.UNITY_sendPlayerParams = request => {
-    clearInterval(creeping);
-    launch.hidden = true;
-    if (external) status.textContent = i18n.t("play.connecting", { server });
-    fetch(sessionUrl())
-      .then(response => response.text())
-      .then(text => { status.textContent = ""; reply(request, text); })
-      .catch(error => { status.textContent = i18n.t("play.unreachable", { server }); reply(request, null, String(error)); });
-  };
-  window.UNITY_unityDebugLog = (...args) => console.log("openkogama: game", ...args);
-  window.UNITY_sendLoadStats = request => reply(request, JSON.stringify({ DOMReady: 0, PluginInit: 0 }));
-  window.get_browser_version = () => {
-    const chrome = navigator.userAgent.match(/Chrome\/(\d+)/);
-    setTimeout(() => sendToGame("BrowserComm", "GiveBrowserInfo", (chrome ? "Chrome," + chrome[1] : "Other,0")), 0);
-  };
-  for (const name of ["gotoConvertToSilver", "gotoDisconnectedPage", "gotoIdlePage", "gotoLogin", "gotoPurchaseGold",
-    "gotoSignout", "gotoSignup", "gotoSignupWithXP", "increaseXP", "readyForAd", "refreshCredentials",
-    "gotoLogin_v2", "gotoSignup_v2", "gotoPurchaseGold_v2", "gotoPlayerProfile_v2", "goToEliteUpgrade_v2", "requestGoldVideoAd", "requestVideoAd", "resetAFKtimer", "showGoldVideoAd", "showVideoAd", "sendStatHatCount", "sendStatHatValue", "requestDomain", "requestRewardedVideoAd"]) {
-    window["UNITY_" + name] = () => {};
-  }
-
-  const stages = { download: [0, 60], server: [60, 65], data: [65, 80], prepare: [80, 95], launch: [95, 100] };
-  let shown = 0;
-  let creeping = null;
-
-  function show(value) {
-    shown = Math.max(shown, Math.min(value, 100));
-    fill.style.width = shown + "%";
-  }
-
-  function step(stage, fraction, text) {
-    const [from, to] = stages[stage];
-    clearInterval(creeping);
-    show(from + (to - from) * Math.min(Math.max(fraction, 0), 1));
-    if (text) progressText.textContent = text;
-  }
-
-  function creep(stage, text) {
-    step(stage, 0, text);
-    const to = stages[stage][1];
-    creeping = setInterval(() => show(shown + (to - shown) * 0.04), 200);
-  }
-
-  function UnityProgress() {
-    const labels = [["Downloading", "data", i18n.t("play.loadingData")], ["Preparing", "prepare", i18n.t("play.preparing")], ["All downloads complete", "launch", i18n.t("play.starting")]];
-    let current = null;
-    return {
-      SetMessage: message => {
-        const label = labels.find(([prefix]) => message.startsWith(prefix));
-        if (!label || label[1] === current) return;
-        current = label[1];
-        if (current === "data") step(current, 0, label[2]);
-        else creep(current, label[2]);
-      },
-      SetProgress: value => { if (current === "data") step(current, value); },
-      Clear: () => {
-        current = "launch";
-        creep("launch", i18n.t("play.starting"));
-      },
-    };
-  }
-
-  function script(src) {
-    return new Promise((resolve, reject) => {
-      const element = document.createElement("script");
-      element.src = src;
-      element.onload = resolve;
-      element.onerror = () => reject(new Error(i18n.t("play.cannotLoad", { file: src })));
-      document.body.appendChild(element);
-    });
-  }
-
-  function canvas() {
-    const element = document.createElement("canvas");
-    element.id = "canvas";
-    element.className = "emscripten";
-    element.width = 940;
-    element.height = 482;
-    element.oncontextmenu = event => event.preventDefault();
-    document.getElementById("unity").appendChild(element);
-    requestAnimationFrame(fitCanvas);
-    return element;
-  }
-
-  async function start() {
-    document.body.classList.add("playing");
-    document.title = "OpenKogama " + selected.version;
-    const base = OpenKogamaOffline.buildUrl(selected.id, "");
-    creep("data", i18n.t("play.loading"));
-    if (selected.family === "5.3") {
-      canvas();
-      window.Module = {
-        TOTAL_MEMORY: 536870912,
-        errorhandler: null,
-        compatibilitycheck: null,
-        dataUrl: base + "Release/WebGLBuild.data",
-        codeUrl: base + "Release/WebGLBuild.js",
-        memUrl: base + "Release/WebGLBuild.mem",
-      };
-      await script(base + "Release/UnityLoader.js");
-    } else if (selected.family === "5.2") {
-      const element = canvas();
-      const progressView = UnityProgress();
-      window.Module = {
-        TOTAL_MEMORY: 536870912,
-        filePackagePrefixURL: base + "Release/",
-        memoryInitializerPrefixURL: base + "Release/",
-        preRun: [],
-        postRun: [],
-        print: text => console.log(text),
-        printErr: text => console.error(text),
-        canvas: element,
-        setStatus: text => {
-          progressView.SetMessage(text);
-          const match = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
-          if (match) progressView.SetProgress(parseInt(match[2]) / parseInt(match[4]));
-          if (text === "") progressView.Clear();
-        },
-        totalDependencies: 0,
-        monitorRunDependencies(left) {
-          this.totalDependencies = Math.max(this.totalDependencies, left);
-          Module.setStatus(left ? "Preparing... (" + (this.totalDependencies - left) + "/" + this.totalDependencies + ")" : "All downloads complete.");
-        },
-      };
-      await script(base + "Release/UnityConfig.js");
-      await script(base + "Release/fileloader.js");
-      await script(base + "Release/WebGLBuild.js");
-    } else if (selected.family === "2021") {
-      const element = canvas();
-      element.id = "unity-canvas";
-      let resolve;
-      const pending = new Promise(done => resolve = done);
-      window.gameInstance = { SendMessage: (...args) => pending.then(instance => instance.SendMessage(...args)) };
-      await script(base + "Build/WebGLBuild.loader.js");
-      const instance = await createUnityInstance(element, {
-        dataUrl: base + "Build/WebGLBuild.data",
-        frameworkUrl: base + "Build/WebGLBuild.framework.js",
-        codeUrl: base + "Build/WebGLBuild.wasm",
-        streamingAssetsUrl: base + "StreamingAssets",
-        companyName: "Multiverse ApS",
-        productName: "KoGaMa",
-        productVersion: selected.version,
-        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-        showBanner: (message, type) => {
-          console.log("openkogama:", message);
-          if (type === "error") status.textContent = message.replace(/<[^>]*>/g, " ");
-        },
-      }, value => {
-        if (value < 0.9) step("data", value / 0.9, i18n.t("play.loadingData"));
-        else creep("prepare", i18n.t("play.preparing"));
-      }).catch(error => {
-        clearInterval(creeping);
-        status.textContent = String(error);
-        throw error;
-      });
-      window.gameInstance = instance;
-      resolve(instance);
-    } else {
-      await script(base + "Build/UnityLoader.js");
-      window.gameInstance = UnityLoader.instantiate("unity", base + "Build/WebGLBuild.json", {
-        onProgress: (instance, value) => {
-          if (value < 1) step("data", value, i18n.t("play.loadingData"));
-          else creep("prepare", i18n.t("play.preparing"));
-        },
-      });
-    }
-  }
-
-  function choose(entry) {
-    selected = entry;
-    currentVersion.textContent = entry.version;
-  }
-
-  async function loadVersions() {
-    const seen = new Set();
-    versions = (await fetch("../versions.json").then(response => response.json()))
-      .filter(entry => !seen.has(entry.version) && seen.add(entry.version));
-    const wanted = query.get("v") || remembered() || DEFAULT_VERSION;
-    choose(versions.find(entry => entry.version === wanted || entry.id === wanted)
-      ?? versions.find(entry => entry.version === DEFAULT_VERSION) ?? versions[0]);
-  }
-
-  function versionButton(entry) {
-    const button = document.createElement("button");
-    button.className = "button " + (entry === selected ? "primary" : "secondary");
-    button.textContent = entry.version;
-    button.title = new Date(entry.time * 1000).toISOString().slice(0, 10);
-    button.addEventListener("click", () => {
-      choose(entry);
-      remember(entry.version);
-      closePanel();
-    });
-    return button;
-  }
-
-  function render() {
-    const term = search.value.trim();
-    const shown = versions.filter(entry => entry.version.startsWith(term));
-    const years = new Map();
-    for (const entry of shown) {
-      const year = new Date(entry.time * 1000).getFullYear();
-      if (!years.has(year)) years.set(year, []);
-      years.get(year).push(entry);
-    }
-    list.replaceChildren();
-    for (const [year, entries] of years) {
-      const heading = document.createElement("h3");
-      heading.textContent = year;
-      const group = document.createElement("div");
-      group.className = "versions";
-      group.append(...entries.map(versionButton));
-      list.append(heading, group);
-    }
-    if (!shown.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty";
-      empty.textContent = i18n.t("play.noVersions");
-      list.append(empty);
-    }
-  }
-
-  function openPanel() {
-    search.value = "";
-    panel.hidden = false;
-    render();
-    list.querySelector(".play")?.scrollIntoView({ block: "center" });
-    search.focus();
-  }
-
-  function closePanel() {
-    panel.hidden = true;
-  }
-
-  change.addEventListener("click", () => loaded.then(openPanel));
-  document.getElementById("close").addEventListener("click", closePanel);
-  search.addEventListener("input", render);
-  panel.addEventListener("keydown", event => { if (event.key === "Escape") closePanel(); });
-
-  const loaded = i18n.ready.then(loadVersions).catch(error => {
-    errorText.textContent = i18n.t("play.versionsFailed");
-    buttons.hidden = true;
-    console.log("openkogama: versions", error);
-  });
-
-  play.addEventListener("click", async () => {
-    await loaded;
-    if (!selected) return;
-    buttons.hidden = true;
-    progress.hidden = false;
-    errorText.textContent = "";
-    shown = 0;
-    fill.style.width = "0";
-    progressText.textContent = i18n.t("play.checking");
-    try {
-      if (!await ready) throw new Error(i18n.t("play.noOffline"));
-      const files = external ? [] : await fetch(OpenKogamaServer.files).then(response => response.json()).catch(() => null);
-      if (!files) throw new Error(i18n.t("play.serverFilesFailed"));
-      const result = await OpenKogamaOffline.install({
-        files: ["./", "../css/style.css", "../fonts/OpenKogama.woff2", "../js/offline.js", "../js/server.js", "../js/webgl-compat.js", "../js/i18n.js", "../favicon.ico", "../versions.json",
-          "../locales.json", "../locales/en.json", ...(i18n.file === "en" ? [] : ["../locales/" + i18n.file + ".json"]),
-          ...(selected.set ? ["../manifests/" + selected.set + ".json"] : []),
-          ...files.map(file => new URL(file, OpenKogamaServer.files).href)],
-        set: selected.set,
-        build: { id: selected.id, url: selected.url, size: selected.size, patchEval: selected.family === "5.2" || selected.family === "5.3" },
-        server,
-        onProgress: (done, total) => step("download", total ? done / total : 1, total ? i18n.t("play.downloading", { done: megabytes(done), total: megabytes(total) }) : i18n.t("play.nothingToDownload")),
-      });
-      if (result.failed > 0) throw new Error(i18n.t("play.failedFiles", { count: result.failed }));
-      if (!external) {
-        creep("server", i18n.t("play.startingServer"));
-        await OpenKogamaServer.start();
-      }
-      remember(selected.version);
-      if (sessionMode) await launchGame(sessionMode, sessionWorld);
-      else openWorlds();
-    } catch (error) {
-      clearInterval(creeping);
-      progress.hidden = true;
-      errorText.textContent = String(error.message || error);
-      play.textContent = i18n.t("play.retry");
-      buttons.hidden = false;
-    }
-  });
-
-  const worldsPanel = document.getElementById("worlds");
-  const worldList = document.getElementById("world-list");
-  const worldForm = document.getElementById("world-form");
-  const worldName = document.getElementById("world-name");
-  const worldNote = document.getElementById("world-note");
-  const worldActions = document.getElementById("world-actions");
-  const templateList = document.getElementById("templates");
-  const worldFile = document.getElementById("world-file");
-  const deleteButton = document.getElementById("world-delete");
-  let worlds = [];
-  let world = null;
-  let renaming = null;
-  const thumbnails = new Map();
-  let template = null;
-  let deleteArmed = null;
-  let revision = 0;
-
-  function rememberedWorld() {
-    try { return Number(localStorage.getItem("openkogama-world")) || null; } catch { return null; }
-  }
-
-  function api(path, options) {
-    return fetch(server + "/api/" + path, options);
-  }
-
-  async function persist() {
-    if (!external) await OpenKogamaServer.save();
-  }
-
-  async function loadWorlds(id) {
-    revision = await api("worlds/revision").then(response => response.json()).then(data => data.revision).catch(() => Date.now());
-    worlds = await api("worlds").then(response => response.json());
-    world = worlds.find(entry => entry.id === id) ?? worlds.find(entry => entry.id === world?.id)
-      ?? worlds.find(entry => entry.id === rememberedWorld()) ?? worlds[0] ?? null;
-    renderWorlds();
-  }
-
-  function date(value) {
-    return value ? new Date(value).toLocaleString(i18n.lang, { dateStyle: "short", timeStyle: "short" }) : null;
-  }
-
-  function loadThumbnail(id, image) {
-    const key = id + ":" + revision;
-    if (!thumbnails.has(key)) {
-      thumbnails.set(key, fetch(server + "/images/0/" + id + ".png?v=" + revision)
-        .then(async response => response.ok ? "url(" + URL.createObjectURL(await response.blob()) + ")" : "")
-        .catch(() => ""));
-    }
-    thumbnails.get(key).then(url => { if (url) image.style.backgroundImage = url; });
-  }
-
-  function startRename(entry) {
-    world = entry;
-    renaming = entry.id;
-    renderWorlds();
-    const input = worldList.querySelector(".tile .line");
-    input?.focus();
-    input?.select();
-  }
-
-  async function finishRename(entry, value) {
-    if (renaming !== entry.id) return;
-    renaming = null;
-    const name = value.trim();
-    if (!name || name === entry.name) {
-      renderWorlds();
-      return;
-    }
-    const response = await api("worlds/rename?" + new URLSearchParams({ id: entry.id, name }), { method: "POST" });
-    await persist();
-    worldNote.textContent = response.ok ? "" : i18n.t("play.renameFailed");
-    await loadWorlds(entry.id);
-  }
-
-  function nameField(entry) {
-    if (renaming !== entry.id) {
-      const name = document.createElement("span");
-      name.className = "name";
-      name.textContent = entry.name;
-      name.addEventListener("dblclick", event => {
-        event.stopPropagation();
-        startRename(entry);
-      });
-      return name;
-    }
-    const input = document.createElement("input");
-    input.className = "line";
-    input.value = entry.name;
-    input.maxLength = 64;
-    input.setAttribute("aria-label", i18n.t("play.worldName"));
-    input.addEventListener("click", event => event.stopPropagation());
-    input.addEventListener("dblclick", event => event.stopPropagation());
-    input.addEventListener("blur", () => finishRename(entry, input.value));
-    input.addEventListener("keydown", event => {
-      event.stopPropagation();
-      if (event.key === "Enter") finishRename(entry, input.value);
-      if (event.key === "Escape") finishRename(entry, entry.name);
-    });
-    return input;
-  }
-
-  function renderWorlds() {
-    worldList.replaceChildren(...worlds.map(entry => {
-      const tile = document.createElement("div");
-      tile.className = "tile" + (entry === world ? " selected" : "");
-      tile.tabIndex = 0;
-      tile.setAttribute("role", "button");
-      tile.title = [
-        entry.playedAt ? i18n.t("play.lastPlayed", { date: date(entry.playedAt) }) : i18n.t("play.neverPlayed"),
-        i18n.t("play.saved", { date: date(entry.savedAt) }),
-        entry.publishedAt ? i18n.t("play.published", { date: date(entry.publishedAt) }) : i18n.t("play.notPublished"),
-      ].join("\n");
-      const frame = document.createElement("span");
-      frame.className = "thumb";
-      const image = document.createElement("span");
-      frame.append(image);
-      tile.append(frame, nameField(entry));
-      tile.addEventListener("click", () => {
-        if (world === entry) return;
-        world = entry;
-        renderWorlds();
-      });
-      tile.addEventListener("dblclick", () => launchGame("play", entry.id));
-      tile.addEventListener("keydown", event => { if (event.key === "Enter" && event.target === tile) launchGame("play", entry.id); });
-      loadThumbnail(entry.id, image);
-      return tile;
-    }));
-    if (!worlds.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty";
-      empty.textContent = i18n.t("play.noWorlds");
-      worldList.append(empty);
-    }
-    for (const id of ["world-play", "world-build", "world-export", "world-rename", "world-delete"]) document.getElementById(id).disabled = !world;
-  }
-
-  async function openWorlds() {
-    worldsPanel.hidden = false;
-    worldNote.textContent = "";
-    closeForm();
-    try {
-      await loadWorlds();
-    } catch (error) {
-      worldNote.textContent = i18n.t("play.worldsFailed");
-      console.log("openkogama: worlds", error);
-      return;
-    }
-    if (pendingImport) await importFromUrl();
-  }
-
-  async function importFromUrl() {
-    const { url } = pendingImport;
-    const name = pendingImport.name || i18n.t("play.importedMap");
-    pendingImport = null;
-    const next = new URLSearchParams(location.search);
-    next.delete("import");
-    next.delete("name");
-    history.replaceState(null, "", next.toString() ? "?" + next : location.pathname);
-    worldNote.textContent = i18n.t("play.importing", { name });
-    try {
-      const file = await fetch(url).then(response => {
-        if (!response.ok) throw new Error(response.status);
-        return response.blob();
-      });
-      const created = await api("worlds/import?" + new URLSearchParams({ name, client: selected.version }), { method: "POST", body: file })
-        .then(response => response.json());
-      await persist();
-      worldNote.textContent = "";
-      await loadWorlds(created.id);
-    } catch (error) {
-      worldNote.textContent = i18n.t("play.importFailed", { name });
-      console.log("openkogama: import", error);
-    }
-  }
-
-  function closeWorlds() {
-    worldsPanel.hidden = true;
-    clearInterval(creeping);
-    progress.hidden = true;
-    play.textContent = i18n.t("common.play");
-    buttons.hidden = false;
-  }
-
-  async function launchGame(mode, id) {
-    sessionMode = mode;
-    sessionWorld = id ? String(id) : "0";
-    if (id) try { localStorage.setItem("openkogama-world", id); } catch {}
-    worldsPanel.hidden = true;
-    progress.hidden = false;
-    buttons.hidden = true;
-    document.getElementById("back").hidden = false;
-    await start();
-  }
-
-  function openForm(name) {
-    worldName.value = name;
-    worldForm.hidden = false;
-    worldActions.hidden = true;
-    worldNote.textContent = "";
-    worldName.focus();
-    worldName.select();
-  }
-
-  function closeForm() {
-    worldForm.hidden = true;
-    worldActions.hidden = false;
-  }
-
-  async function showTemplates() {
-    const templates = await api("templates").then(response => response.json()).catch(() => []);
-    template = templates[0]?.id ?? null;
-    const render = () => templateList.replaceChildren(...templates.map(entry => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "button " + (entry.id === template ? "primary" : "secondary");
-      button.textContent = entry.name;
-      button.addEventListener("click", () => {
-        template = entry.id;
-        render();
-      });
-      return button;
-    }));
-    render();
-  }
-
-  worldForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    const name = worldName.value.trim();
-    if (!name) return;
-    const created = await api("worlds?" + new URLSearchParams(template ? { name, template } : { name }), { method: "POST" }).then(response => response.json());
-    await persist();
-    closeForm();
-    await loadWorlds(created.id);
-  });
-
-  document.getElementById("world-cancel").addEventListener("click", closeForm);
-  document.getElementById("worlds-close").addEventListener("click", closeWorlds);
-  document.getElementById("world-play").addEventListener("click", () => world && launchGame("play", world.id));
-  document.getElementById("world-build").addEventListener("click", () => world && launchGame("edit", world.id));
-  document.getElementById("world-avatar").addEventListener("click", () => launchGame("avatar", 0));
-  document.getElementById("world-new").addEventListener("click", () => {
-    openForm(i18n.t("play.newWorldName"));
-    showTemplates();
-  });
-  document.getElementById("world-rename").addEventListener("click", () => world && startRename(world));
-  document.getElementById("world-import").addEventListener("click", () => worldFile.click());
-
-  document.getElementById("world-export").addEventListener("click", async () => {
-    if (!world) return;
-    const name = world.name;
-    try {
-      const response = await api("worlds/export?" + new URLSearchParams({ id: world.id }));
-      if (!response.ok) throw new Error("status " + response.status);
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(await response.blob());
-      link.download = name.replace(/[\\/:*?"<>|]/g, "_") + ".kgmap";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch (error) {
-      worldNote.textContent = i18n.t("play.exportFailed", { name });
-      console.log("openkogama: export", error);
-    }
-  });
-
-  worldFile.addEventListener("change", async () => {
-    const file = worldFile.files[0];
-    worldFile.value = "";
-    if (!file) return;
-    worldNote.textContent = i18n.t("play.importing", { name: file.name });
-    try {
-      const name = file.name.replace(/\.[^.]+$/, "");
-      const created = await api("worlds/import?" + new URLSearchParams({ name, client: selected.version }), { method: "POST", body: file })
-        .then(response => response.json());
-      await persist();
-      worldNote.textContent = "";
-      await loadWorlds(created.id);
-    } catch (error) {
-      worldNote.textContent = i18n.t("play.importFailed", { name: file.name });
-      console.log("openkogama: import", error);
-    }
-  });
-
-  deleteButton.addEventListener("click", async () => {
-    if (!world) return;
-    if (!deleteArmed) {
-      deleteButton.textContent = i18n.t("play.confirmDelete");
-      deleteArmed = setTimeout(() => {
-        deleteArmed = null;
-        deleteButton.textContent = i18n.t("play.delete");
-      }, 3000);
-      return;
-    }
-    clearTimeout(deleteArmed);
-    deleteArmed = null;
-    deleteButton.textContent = i18n.t("play.delete");
-    const response = await api("worlds/delete?" + new URLSearchParams({ id: world.id }), { method: "POST" });
-    await persist();
-    if (!response.ok) worldNote.textContent = i18n.t("play.worldOpen");
-    world = null;
-    await loadWorlds();
-  });
-
-  worldsPanel.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
-    if (!worldForm.hidden) closeForm();
-    else closeWorlds();
-  });
-
-  document.getElementById("back").addEventListener("click", async () => {
-    await persist().catch(() => {});
-    const next = new URLSearchParams({ v: selected.version, worlds: "1" });
-    if (external) next.set("server", external);
-    location.href = "?" + next;
-  });
-
-  if (query.has("worlds") || pendingImport) loaded.then(() => play.click());
-
-  const gameBox = document.getElementById("game");
-  const nativeFullscreen = !!(gameBox.requestFullscreen || gameBox.webkitRequestFullscreen);
-
-  function fullscreenElement() {
-    return document.fullscreenElement || document.webkitFullscreenElement;
-  }
-
-  function fitCanvas() {
-    const element = document.getElementById("canvas");
-    if (!element) return;
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.round(element.clientWidth * scale), height = Math.round(element.clientHeight * scale);
-    if (width && height && (element.width !== width || element.height !== height)) {
-      element.width = width;
-      element.height = height;
-    }
-  }
-
-  function setFull(on) {
-    document.documentElement.classList.toggle("full", on);
-    requestAnimationFrame(fitCanvas);
-  }
-
-  async function enterFullscreen() {
-    setFull(true);
-    if (nativeFullscreen) {
-      try {
-        await (gameBox.requestFullscreen ? gameBox.requestFullscreen({ navigationUI: "hide" }) : gameBox.webkitRequestFullscreen());
-        if (matchMedia("(pointer: coarse)").matches) await screen.orientation?.lock?.("landscape").catch(() => {});
-      } catch {}
-    }
-  }
-
-  function exitFullscreen() {
-    if (fullscreenElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    setFull(false);
-  }
-
-  document.getElementById("fullscreen").addEventListener("click", () => document.documentElement.classList.contains("full") ? exitFullscreen() : enterFullscreen());
-  document.getElementById("leave").addEventListener("click", exitFullscreen);
-  for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
-    document.addEventListener(name, () => {
-      if (!fullscreenElement() && nativeFullscreen) setFull(false);
-    });
-  }
-  addEventListener("resize", () => requestAnimationFrame(fitCanvas));
-
-
-  function megabytes(bytes) {
-    const digits = bytes < 1e7 ? 1 : 0;
-    return (bytes / 1e6).toLocaleString(i18n.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  }
-</script>
+<script src="../js/servers.js"></script>
+<script src="../js/game.js"></script>
+<script src="../js/library.js"></script>
 <script src="../js/footer.js"></script>
 <script src="../js/header.js"></script>
 </body>

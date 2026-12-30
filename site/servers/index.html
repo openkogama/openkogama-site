@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title data-i18n="servers.title">OpenKogama Servers - Play KoGaMa Online</title>
+<meta name="description" data-i18n-attr="content:servers.description" content="Public OpenKogama servers and who is playing on them right now. Pick one and join.">
+<link rel="canonical" href="https://openkogama.org/servers/">
+<meta property="og:title" data-i18n-attr="content:servers.title" content="OpenKogama Servers - Play KoGaMa Online">
+<meta property="og:description" data-i18n-attr="content:servers.description" content="Public OpenKogama servers and who is playing on them right now. Pick one and join.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openkogama.org/servers/">
+<meta property="og:site_name" content="OpenKogama">
+<meta property="og:image" content="https://openkogama.org/img/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/home.css">
+<link rel="stylesheet" href="../css/servers.css">
+<script src="../js/i18n.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../img/icon-192.png" alt="">OPENKOGAMA</a>
+  <nav class="sections">
+    <a class="button nav" href="../play/" data-i18n="common.play">Play</a>
+    <a class="button nav" href="../servers/" aria-current="page" data-i18n="common.nav.servers">Servers</a>
+    <a class="button nav" href="../archive/" data-i18n="common.nav.archive">Archive</a>
+    <a class="button nav" href="../plugins/" data-i18n="common.nav.plugins">Plugins</a>
+  </nav>
+</header>
+<main class="servers">
+  <h1 class="hidden" data-i18n="common.nav.servers">Servers</h1>
+  <div class="tools">
+    <input id="search" type="search" autocomplete="off" placeholder="Search servers..." aria-label="Search servers..." data-i18n-attr="placeholder:servers.search;aria-label:servers.search">
+    <button class="button control" id="with-code" type="button" data-i18n="servers.withCode">Join with code</button>
+  </div>
+  <form class="tools" id="code-form" hidden>
+    <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code or server address" aria-label="Code or server address" data-i18n-attr="placeholder:servers.code;aria-label:servers.code">
+    <button class="button accent" type="submit" data-i18n="servers.join">Join</button>
+  </form>
+  <p id="empty" data-i18n="servers.loading">Looking for public servers...</p>
+  <div class="worlds" id="tiles"></div>
+  <div class="bar" id="bar" hidden>
+    <div><b id="chosen"></b><span id="address"></span></div>
+    <a class="button accent" id="join" href="../play/" data-i18n="servers.join">Join</a>
+  </div>
+</main>
+<footer>
+  <p data-i18n="common.notAffiliated">Not affiliated with Multiverse ApS.</p>
+  <p class="legal-links"><a href="../terms/" data-i18n="common.terms">Terms</a> · <a href="../privacy/" data-i18n="common.privacy">Privacy</a></p>
+</footer>
+<script src="../js/footer.js"></script>
+<script src="../js/header.js"></script>
+<script src="../js/servers.js"></script>
+<script src="../js/serverlist.js"></script>
+</body>
+</html>

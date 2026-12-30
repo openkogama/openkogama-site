@@ -185,7 +185,7 @@
     google.accounts.id.initialize({ client_id: GOOGLE, callback: withGoogle, ux_mode: "popup" });
     const main = document.querySelector("main.account");
     const width = Math.min(400, Math.min(480, main.clientWidth) - (matchMedia("(max-width: 600px)").matches ? 28 : 64));
-    const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "filled_black" : "outline";
+    const theme = "filled_black";
     for (const id of ["signin", "create", "delete"])
       google.accounts.id.renderButton(document.querySelector("#" + id + " .google"), {
         theme, size: "large", shape: "rectangular", width, locale: i18n.lang, text: id === "create" ? "signup_with" : "continue_with",

@@ -125,6 +125,28 @@ export function parseModel(buffer) {
   return { scale: start ? view.getFloat32(4) : 1, cubes: readCubes(view, bytes, start), turn: MODEL_TURN };
 }
 
+const POSES = {
+  Head: [-0.1875, 0.1259, 0, 0, 0.7071, 0, 0.7071],
+  Torso: [0.1875, 0.1218, -0.0338, 0, -0.7071, 0, 0.7071],
+  LArm: [-0.3355, 0.0618, -0.1766, 0.1233, 0.6963, -0.0451, 0.7057],
+  RArm: [0.3076, 0.0592, 0.1327, 0.0434, -0.7057, 0.1039, 0.6994],
+  LUpLeg: [-0.2972, 0.2843, -0.0774, 0, -0.1771, 0, 0.9842],
+  LLowLeg: [-0.2236, 0.0386, 0.0834, 0, 0.5707, 0, 0.8212],
+  RUpLeg: [0.055, 0.2843, -0.0338, 0, 0, 0, 1],
+  RLowLeg: [0.18, 0.0386, 0.0912, 0, 0.7071, 0, 0.7071],
+};
+
+export function parseAvatar({ parts }) {
+  return {
+    turn: AVATAR_TURN,
+    parts: parts.filter(part => POSES[part.bone]).map((part, index) => {
+      const bytes = Uint8Array.from(atob(part.cubes), letter => letter.charCodeAt(0));
+      const pose = POSES[part.bone];
+      return { index, scale: part.scale, cubes: readCubes(new DataView(bytes.buffer), bytes, 0), rotation: quaternionMatrix(...pose.slice(3)), offset: pose.slice(0, 3) };
+    }),
+  };
+}
+
 function readCubes(view, bytes, start) {
   let pos = start;
   const count = view.getInt32(pos);

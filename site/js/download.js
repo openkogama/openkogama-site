@@ -4,6 +4,7 @@
   const link = document.getElementById("download");
   const platforms = document.getElementById("platforms");
   if (!link) return;
+  const links = [link, ...document.querySelectorAll("[data-download]")];
   const agent = navigator.userAgent;
   const system = /Linux|X11/.test(agent) && !/Android|CrOS/.test(agent) ? "Linux" : "Windows";
 
@@ -21,8 +22,10 @@
       }
       const fallback = release.assets.find(asset => /windows\.zip$/i.test(asset.name)) || release.assets[0];
       const chosen = found[system] || found.Windows || (fallback && { release, asset: fallback });
-      link.href = chosen ? chosen.asset.browser_download_url : release.html_url;
-      link.title = (chosen ? chosen.release : release).tag_name;
+      for (const button of links) {
+        button.href = chosen ? chosen.asset.browser_download_url : release.html_url;
+        button.title = (chosen ? chosen.release : release).tag_name;
+      }
       if (!platforms || Object.keys(found).length < 2) return;
       platforms.replaceChildren(...Object.entries(found).flatMap(([name, { release: from, asset }], index) => {
         const option = document.createElement("a");

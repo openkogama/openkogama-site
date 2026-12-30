@@ -17,4 +17,4 @@ Made by nightus.
 - **Limeen**: translating the website and the launcher into French
 - **lordscorpioni**: translating the website and the launcher into Spanish
 
-Icons from [Tabler Icons](https://tabler.io/icons) (MIT).
+Icons from [Tabler Icons](https://tabler.io/icons) (MIT) and, in the top bar, [Font Awesome 4.7](http://fontawesome.io) by Dave Gandy (SIL OFL 1.1).
